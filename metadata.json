@@ -1,0 +1,6 @@
+{
+  "name": "Diseños Guillermo — Boutique de Marroquinería",
+  "description": "Tienda virtual de lujo artesanal en cuero y calzado de Diseños Guillermo (Cali, Colombia), preparada para Shopify con gestión privada de inventario, buzón de sugerencias y análisis inteligente de movimientos.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

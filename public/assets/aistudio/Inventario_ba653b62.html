@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Diseños Guillermo - Control de Inventario y Ventas</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandBg: '#FAF9F6',
+            brandDark: '#121212',
+            brandCard: '#FFFFFF',
+            brandGold: '#C5A059',
+            brandGoldLight: '#F4EFE6',
+            brandMuted: '#666666',
+            brandBorder: '#E5E5E0',
+            brandFrozen: '#0284C7'
+          },
+          fontFamily: {
+            serif: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #121212;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-brand {
+      font-family: 'Cinzel', serif;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(18, 18, 18, 0.8);
+      backdrop-filter: blur(4px);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF9F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5A059;
+      border-radius: 3px;
+    }
+
+    body.is-mobile-view .pc-only {
+      display: none !important;
+    }
+    body.is-mobile-view .mobile-bottom-dock {
+      display: flex !important;
+    }
+    body.is-mobile-view main {
+      padding-bottom: 5rem !important;
+    }
+
+    body.is-pc-view .mobile-only {
+      display: none !important;
+    }
+    body.is-pc-view .mobile-bottom-dock {
+      display: none !important;
+    }
+    body.is-pc-view main {
+      padding-bottom: 2rem !important;
+    }
+
+    @media print {
+      header, nav, #filter-bar, .mobile-bottom-dock, button, select, #gallery-catalog-controls, #gallery-group-controls, .tab-btn {
+        display: none !important;
+      }
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #view-gallery-folders {
+        display: block !important;
+      }
+      #gallery-catalog-container {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 1rem !important;
+      }
+      .tab-content {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brandGold selection:text-white">
+
+  <header class="sticky top-0 z-30 bg-brandDark text-white shadow-lg border-b border-brandGold/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <img src="Logo defi.png" alt="Logo DG" class="w-10 h-10 sm:w-14 sm:h-14 rounded-full object-contain bg-black border-2 border-brandGold flex-shrink-0">
+        <div>
+          <h1 class="font-serif-brand text-base sm:text-2xl font-bold tracking-wider text-white leading-tight">
+            DISEÑOS GUILLERMO
+          </h1>
+          <p class="text-[9px] sm:text-xs text-brandGold tracking-widest uppercase font-medium hidden sm:block">
+            Control de Inventarios • Perrito malvado
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-1.5 sm:space-x-2">
+        <div class="bg-black/60 border border-brandGold/40 rounded-lg p-0.5 hidden md:flex items-center text-[10px] sm:text-xs font-semibold">
+          <button onclick="setDeviceMode('auto')" id="btn-mode-auto" class="px-2 py-1 rounded text-brandGold bg-brandDark font-bold">Auto</button>
+          <button onclick="setDeviceMode('mobile')" id="btn-mode-mobile" class="px-2 py-1 rounded text-gray-400 hover:text-white"><i class="fa-solid fa-mobile-screen mr-1"></i>Móvil</button>
+          <button onclick="setDeviceMode('pc')" id="btn-mode-pc" class="px-2 py-1 rounded text-gray-400 hover:text-white"><i class="fa-solid fa-desktop mr-1"></i>PC</button>
+        </div>
+
+        <button onclick="openInfoFasesModal()" class="bg-sky-900/40 hover:bg-sky-800/60 text-sky-300 border border-sky-500/40 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5">
+          <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
+          <span class="hidden lg:inline">Cronómetro & Fases</span>
+        </button>
+
+        <label class="bg-emerald-900/40 hover:bg-emerald-800/60 text-emerald-300 border border-emerald-500/40 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all flex items-center space-x-1.5">
+          <i class="fa-solid fa-file-import text-emerald-400"></i>
+          <span class="hidden sm:inline">Importar Excel</span>
+          <input type="file" id="excelFileInput" accept=".xlsx, .xls" onchange="importFromExcel(event)" class="hidden">
+        </label>
+
+        <button onclick="exportToExcel()" class="bg-brandGold/10 hover:bg-brandGold/20 text-brandGold border border-brandGold/40 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5">
+          <i class="fa-solid fa-file-excel text-brandGold"></i>
+          <span class="hidden sm:inline">Exportar Excel</span>
+        </button>
+
+        <button onclick="openNewRecordModal()" class="bg-brandGold hover:bg-yellow-600 text-brandDark font-bold px-3 sm:px-4 py-2 rounded-lg text-xs tracking-wide shadow-md transition-all flex items-center space-x-1 border border-brandGold">
+          <i class="fa-solid fa-plus text-sm"></i>
+          <span class="hidden sm:inline">+ Nuevo</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pc-only bg-brandDark/95 border-t border-white/10 px-4 sm:px-6 hidden sm:block">
+      <div class="max-w-7xl mx-auto flex space-x-6 overflow-x-auto text-xs sm:text-sm font-medium">
+        <button onclick="switchTab('active-catalog')" id="tab-active-catalog" class="tab-btn py-3 border-b-2 border-brandGold text-brandGold font-semibold flex items-center space-x-2 whitespace-nowrap">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span>Catálogo Activo</span>
+          <span id="badge-active-count" class="bg-brandGold text-brandDark text-[10px] font-bold px-2 py-0.5 rounded-full ml-1">0</span>
+        </button>
+
+        <button onclick="switchTab('inactive-catalog')" id="tab-inactive-catalog" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
+          <i class="fa-solid fa-box-archive"></i>
+          <span>Inactivos / Agotados</span>
+          <span id="badge-inactive-count" class="bg-gray-800 text-gray-300 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1">0</span>
+        </button>
+
+        <button onclick="switchTab('gallery-folders')" id="tab-gallery-folders" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span>Galería & Carpetas</span>
+        </button>
+
+        <button onclick="switchTab('powerbi-metrics')" id="tab-powerbi-metrics" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Métricas y Reportes</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-20 sm:pb-6">
+
+    <section id="filter-bar" class="bg-white rounded-xl p-3 sm:p-5 shadow-sm border border-brandBorder mb-4 sm:mb-6">
+      <div class="flex items-center justify-between sm:hidden mb-2">
+        <span class="text-xs font-bold text-gray-700 uppercase tracking-wide">Filtros & Búsqueda</span>
+        <button onclick="toggleMobileFilters()" class="text-xs font-bold text-brandGold flex items-center space-x-1">
+          <i class="fa-solid fa-sliders"></i>
+          <span id="mobileFilterToggleTxt">Mostrar Filtros</span>
+        </button>
+      </div>
+
+      <div id="filterInputsContainer" class="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="lg:col-span-2 relative">
+          <label class="block text-[10px] sm:text-[11px] font-bold text-gray-500 uppercase mb-1">Búsqueda rápida</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs sm:text-sm"></i>
+            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Buscar SKU Padre, SKU Hijo, Referencia Única, Nombre..." class="w-full pl-8 sm:pl-9 pr-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] sm:text-[11px] font-bold text-gray-500 uppercase mb-1">Proveedor</label>
+          <select id="filterSupplier" onchange="applyFilters()" class="w-full px-2.5 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none bg-white">
+            <option value="ALL">Todos los Proveedores</option>
+            <option value="DG">DG - Diseños Guillermo</option>
+            <option value="PL">PL - PILAS</option>
+            <option value="EE">EE - El Paisa</option>
+            <option value="ML">ML - Melissa</option>
+            <option value="CR">CR - Conrao</option>
+            <option value="EB">EB - Don Arturo</option>
+            <option value="GX">GX - Goxi</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] sm:text-[11px] font-bold text-gray-500 uppercase mb-1">Categoría</label>
+          <select id="filterCategory" onchange="applyFilters()" class="w-full px-2.5 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none bg-white">
+            <option value="ALL">Todas las Categorías</option>
+            <option value="Calzado">Calzado</option>
+            <option value="Bolsos">Bolsos</option>
+            <option value="Accesorios">Accesorios</option>
+            <option value="Matelin">Matelin</option>
+            <option value="Cartera">Cartera</option>
+            <option value="Correa">Correa</option>
+            <option value="Billetera">Billetera</option>
+            <option value="Canguro">Canguro</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] sm:text-[11px] font-bold text-gray-500 uppercase mb-1">Fase Ciclo de Vida</label>
+          <select id="filterLifecycle" onchange="applyFilters()" class="w-full px-2.5 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none bg-white">
+            <option value="ALL">Todas las Fases</option>
+            <option value="Alta">Fase Alta (1-21 días)</option>
+            <option value="Media">Fase Media (22-42 días)</option>
+            <option value="Salida">Fase Salida (43-63 días)</option>
+            <option value="Liquidacion">Liquidación (>63 días)</option>
+            <option value="Congelado">Congelado ❄️ (Días Pausados)</option>
+            <option value="Agotado">Agotado (0 Stock)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="pc-only hidden sm:flex justify-between items-center mb-4">
+      <div class="flex items-center space-x-2">
+        <span class="text-xs font-bold text-gray-500 uppercase">Vista PC:</span>
+        <button onclick="setCatalogLayout('grid')" id="btn-layout-grid" class="bg-brandDark text-white px-3 py-1 rounded text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-border-all"></i><span>Tarjetas</span></button>
+        <button onclick="setCatalogLayout('table')" id="btn-layout-table" class="bg-gray-200 text-gray-700 hover:bg-gray-300 px-3 py-1 rounded text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-table-list"></i><span>Tabla Workstation</span></button>
+      </div>
+      <div class="text-right">
+        <span class="text-xs text-gray-500 font-medium">Atajos:</span>
+        <span class="text-[10px] bg-gray-200 text-gray-700 font-mono px-2 py-0.5 rounded ml-1">Alt + N</span> (Nuevo)
+        <span class="text-[10px] bg-gray-200 text-gray-700 font-mono px-2 py-0.5 rounded ml-1">Ctrl + F</span> (Buscar)
+      </div>
+    </div>
+
+    <!-- Active Catalog Section -->
+    <section id="view-active-catalog" class="tab-content">
+      <div class="flex justify-between items-center mb-3 sm:mb-4">
+        <div><h2 class="font-serif-brand text-base sm:text-xl font-bold text-brandDark">Productos en Inventario Activo</h2></div>
+        <div class="text-right">
+          <span class="text-[10px] sm:text-xs text-gray-500 font-medium block sm:inline">Inversión Activa:</span>
+          <div id="total-active-investment" class="font-bold text-xs sm:text-base text-brandDark">$0 COP</div>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+
+      <div id="catalog-table-container" class="hidden bg-white rounded-xl border border-brandBorder shadow-sm overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-brandDark text-white uppercase font-bold text-[10px] border-b border-brandGold/30">
+              <th class="py-3 px-4">SKU Padre</th>
+              <th class="py-3 px-4">Descripción Modelo</th>
+              <th class="py-3 px-4">Proveedor</th>
+              <th class="py-3 px-4">Categoría</th>
+              <th class="py-3 px-4 text-center">Stock Total</th>
+              <th class="py-3 px-4 text-right">Costo</th>
+              <th class="py-3 px-4 text-right">Detal</th>
+              <th class="py-3 px-4 text-right">Mayorista</th>
+              <th class="py-3 px-4 text-center">Días Restantes / Fase</th>
+              <th class="py-3 px-4 text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="active-empty-state" class="hidden text-center py-12 sm:py-16 bg-white rounded-xl border border-dashed border-gray-300 my-4">
+        <i class="fa-solid fa-box-open text-3xl sm:text-4xl text-gray-300 mb-2 sm:mb-3"></i>
+        <h3 class="font-bold text-gray-700 text-sm sm:text-base">No hay productos en esta vista</h3>
+        <p class="text-xs text-gray-500 max-w-sm mx-auto mt-1 mb-4">No se encontraron ítems activos con los filtros seleccionados.</p>
+        <button onclick="openNewRecordModal()" class="bg-brandDark hover:bg-black text-white text-xs font-bold px-4 py-2 rounded-lg">+ Agregar Nuevo Producto</button>
+      </div>
+    </section>
+
+    <!-- Inactive Catalog Section -->
+    <section id="view-inactive-catalog" class="tab-content hidden">
+      <div class="flex justify-between items-center mb-3 sm:mb-4">
+        <div>
+          <h2 class="font-serif-brand text-base sm:text-xl font-bold text-gray-700">Histórico de Agotados / Inactivos</h2>
+          <p class="text-[11px] sm:text-xs text-gray-500">Mantiene el historial de ventas y fechas de baja para informes contables.</p>
+        </div>
+      </div>
+      <div id="inactive-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+      <div id="inactive-empty-state" class="hidden text-center py-12 sm:py-16 bg-white rounded-xl border border-dashed border-gray-300 my-4">
+        <i class="fa-solid fa-clipboard-check text-3xl sm:text-4xl text-gray-300 mb-2 sm:mb-3"></i>
+        <h3 class="font-bold text-gray-700 text-sm sm:text-base">No hay registros inactivos</h3>
+        <p class="text-xs text-gray-500 max-w-sm mx-auto mt-1">Todos tus productos cuentan con unidades disponibles.</p>
+      </div>
+    </section>
+
+    <!-- Gallery & Folders Section -->
+    <section id="view-gallery-folders" class="tab-content hidden">
+      <div class="bg-white p-4 sm:p-6 rounded-xl border border-brandBorder shadow-sm mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 border-b border-gray-200 pb-4">
+          <div>
+            <h2 class="font-serif-brand text-lg sm:text-xl font-bold text-brandDark">Galería & Carpetas</h2>
+            <p class="text-xs text-gray-600">Explora y descarga imágenes agrupadas según tu criterio.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center space-x-1 bg-gray-100 p-1 rounded-lg text-xs font-semibold">
+              <button onclick="setGallerySubTab('folders')" id="btn-subtab-folders" class="px-3 py-1.5 rounded-md bg-brandDark text-white shadow"><i class="fa-solid fa-folder-tree mr-1"></i> Carpetas</button>
+              <button onclick="setGallerySubTab('catalog')" id="btn-subtab-catalog" class="px-3 py-1.5 rounded-md text-gray-700 hover:bg-gray-200"><i class="fa-solid fa-book-open mr-1 font-bold"></i> Crear Catálogo (SKU Hijos)</button>
+            </div>
+            <div id="gallery-group-controls" class="flex items-center space-x-1 bg-gray-100 p-1 rounded-lg text-xs font-semibold">
+              <span class="text-gray-500 pl-2">Agrupar por:</span>
+              <button onclick="setGalleryGroupBy('category')" id="btn-group-category" class="px-2.5 py-1 rounded-md bg-brandDark text-white shadow">Categoría</button>
+              <button onclick="setGalleryGroupBy('reference')" id="btn-group-reference" class="px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200">Referencia</button>
+              <button onclick="setGalleryGroupBy('name')" id="btn-group-name" class="px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200">Nombre</button>
+            </div>
+            <div id="gallery-catalog-controls" class="hidden flex items-center space-x-2">
+              <select id="catalogFilterCategory" onchange="renderGalleryCatalog()" class="text-xs p-1.5 border border-gray-300 rounded-lg bg-white font-medium outline-none">
+                <option value="ALL">Todas las Categorías</option>
+                <option value="Calzado">Calzado</option>
+                <option value="Bolsos">Bolsos</option>
+                <option value="Accesorios">Accesorios</option>
+                <option value="Matelin">Matelin</option>
+                <option value="Cartera">Cartera</option>
+                <option value="Correa">Correa</option>
+                <option value="Billetera">Billetera</option>
+                <option value="Canguro">Canguro</option>
+              </select>
+              <button onclick="window.print()" class="bg-brandGold hover:bg-yellow-600 text-brandDark font-bold text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1 shadow-sm"><i class="fa-solid fa-print"></i><span>Imprimir / PDF</span></button>
+            </div>
+          </div>
+        </div>
+        <div id="gallery-folders-container" class="space-y-6"></div>
+        <div id="gallery-catalog-container" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+      </div>
+    </section>
+
+    <!-- PowerBI Metrics Section -->
+    <section id="view-powerbi-metrics" class="tab-content hidden">
+      <div class="flex justify-between items-center mb-4 sm:mb-6">
+        <div>
+          <h2 class="font-serif-brand text-lg sm:text-xl font-bold text-brandDark mb-1">Métricas Integradas y Control Financiero</h2>
+          <p class="text-xs text-gray-600">Resumen contable en tiempo real con seguimiento de tiempo en fase hasta la venta.</p>
+        </div>
+        <button onclick="resetMetricsHistory()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs px-3 py-2 rounded-lg transition-colors flex items-center space-x-1.5">
+          <i class="fa-solid fa-arrow-rotate-left"></i><span>Limpiar Métricas</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div class="bg-white p-3 sm:p-4 rounded-xl border border-brandBorder shadow-sm">
+          <div class="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase">Capital en Bodega</div>
+          <div id="kpi-capital" class="text-base sm:text-xl font-extrabold text-brandDark mt-1">$0</div>
+          <div class="text-[9px] sm:text-[10px] text-gray-500 mt-0.5">A costo de compra</div>
+        </div>
+        <div class="bg-white p-3 sm:p-4 rounded-xl border border-brandBorder shadow-sm">
+          <div class="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase">Proyección Venta (Detal)</div>
+          <div id="kpi-detal-projection" class="text-base sm:text-xl font-extrabold text-emerald-700 mt-1">$0</div>
+          <div class="text-[9px] sm:text-[10px] text-gray-500 mt-0.5">Retorno bruto potencial</div>
+        </div>
+        <div class="bg-white p-3 sm:p-4 rounded-xl border border-brandBorder shadow-sm">
+          <div class="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase">Utilidad Real Acumulada</div>
+          <div id="kpi-real-profit" class="text-base sm:text-xl font-extrabold text-brandGold mt-1">$0</div>
+          <div class="text-[9px] sm:text-[10px] text-gray-500 mt-0.5">Ganancia neta acumulada</div>
+        </div>
+        <div class="bg-white p-3 sm:p-4 rounded-xl border border-brandBorder shadow-sm">
+          <div class="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase">Total Ventas Registradas</div>
+          <div id="kpi-sales-count" class="text-base sm:text-xl font-extrabold text-indigo-700 mt-1">0 un</div>
+          <div class="text-[9px] sm:text-[10px] text-gray-500 mt-0.5">Unidades comercializadas</div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 sm:p-6 rounded-xl border border-brandBorder shadow-sm mb-6 sm:mb-8">
+        <h3 class="font-bold text-sm sm:text-base text-brandDark mb-3 flex items-center justify-between">
+          <span class="flex items-center space-x-2"><i class="fa-solid fa-business-time text-brandGold"></i><span>Estadística: Permanencia Promedio por Fase Hasta la Venta</span></span>
+          <span class="text-xs text-gray-500">Calculado en días reales</span>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl">
+            <span class="block text-[10px] font-bold uppercase text-emerald-800">Días en Fase Alta (1-21d)</span>
+            <div id="avg-days-alta" class="text-lg sm:text-xl font-extrabold text-emerald-900 mt-1">0.0 Días</div>
+            <span class="text-[10px] text-emerald-700 block mt-0.5">Antes de ser vendido</span>
+          </div>
+          <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
+            <span class="block text-[10px] font-bold uppercase text-amber-800">Días en Fase Media (22-42d)</span>
+            <div id="avg-days-media" class="text-lg sm:text-xl font-extrabold text-amber-900 mt-1">0.0 Días</div>
+            <span class="text-[10px] text-amber-700 block mt-0.5">Antes de ser vendido</span>
+          </div>
+          <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl">
+            <span class="block text-[10px] font-bold uppercase text-rose-800">Días en Fase Salida (43-63d)</span>
+            <div id="avg-days-salida" class="text-lg sm:text-xl font-extrabold text-rose-900 mt-1">0.0 Días</div>
+            <span class="text-[10px] text-rose-700 block mt-0.5">Antes de ser vendido</span>
+          </div>
+          <div class="p-3.5 bg-indigo-50 border border-indigo-200 rounded-xl">
+            <span class="block text-[10px] font-bold uppercase text-indigo-800">Total Días Hasta la Venta</span>
+            <div id="avg-days-total-sale" class="text-lg sm:text-xl font-extrabold text-indigo-900 mt-1">0.0 Días</div>
+            <span class="text-[10px] text-indigo-700 block mt-0.5">Promedio total en bodega</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 sm:p-6 rounded-xl border border-brandBorder shadow-sm mb-6 sm:mb-8">
+        <h3 class="font-bold text-sm sm:text-base text-brandDark mb-3">Distribución Actual por Fase del Ciclo de Vida</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-3 text-center">
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+            <span class="block text-[10px] font-bold uppercase text-emerald-800">Fase Alta (1-21d)</span>
+            <div id="phase-alta-count" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-1">0 prod</div>
+            <span id="phase-alta-units" class="text-[10px] text-emerald-700 block mt-0.5">0 un</span>
+          </div>
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <span class="block text-[10px] font-bold uppercase text-amber-800">Fase Media (22-42d)</span>
+            <div id="phase-media-count" class="text-base sm:text-lg font-extrabold text-amber-900 mt-1">0 prod</div>
+            <span id="phase-media-units" class="text-[10px] text-amber-700 block mt-0.5">0 un</span>
+          </div>
+          <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+            <span class="block text-[10px] font-bold uppercase text-rose-800">Fase Salida (43-63d)</span>
+            <div id="phase-salida-count" class="text-base sm:text-lg font-extrabold text-rose-900 mt-1">0 prod</div>
+            <span id="phase-salida-units" class="text-[10px] text-rose-700 block mt-0.5">0 un</span>
+          </div>
+          <div class="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+            <span class="block text-[10px] font-bold uppercase text-purple-800">Liquidación (>63d)</span>
+            <div id="phase-liq-count" class="text-base sm:text-lg font-extrabold text-purple-900 mt-1">0 prod</div>
+            <span id="phase-liq-units" class="text-[10px] text-purple-700 block mt-0.5">0 un</span>
+          </div>
+          <div class="p-3 bg-sky-50 border border-sky-200 rounded-lg">
+            <span class="block text-[10px] font-bold uppercase text-sky-800">Congelados ❄️</span>
+            <div id="phase-congelado-count" class="text-base sm:text-lg font-extrabold text-sky-900 mt-1">0 prod</div>
+            <span id="phase-congelado-units" class="text-[10px] text-sky-700 block mt-0.5">0 un</span>
+          </div>
+          <div class="p-3 bg-gray-100 border border-gray-300 rounded-lg col-span-2 sm:col-span-1">
+            <span class="block text-[10px] font-bold uppercase text-gray-700">Agotados</span>
+            <div id="phase-agotado-count" class="text-base sm:text-lg font-extrabold text-gray-800 mt-1">0 prod</div>
+            <span class="text-[10px] text-gray-500 block mt-0.5">0 un</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 sm:p-6 rounded-xl border border-brandBorder shadow-sm">
+        <h3 class="font-bold text-sm sm:text-base text-brandDark mb-3 sm:mb-4">Distribución de Inventario por Proveedor</h3>
+        <div id="supplier-breakdown-table" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Dock -->
+  <nav class="mobile-bottom-dock fixed bottom-0 left-0 right-0 z-40 bg-brandDark text-white border-t border-brandGold/40 px-2 py-1.5 flex justify-around items-center sm:hidden shadow-2xl">
+    <button onclick="switchTab('active-catalog')" id="mob-nav-active-catalog" class="flex flex-col items-center py-1 text-brandGold font-bold">
+      <i class="fa-solid fa-boxes-stacked text-base mb-0.5"></i><span class="text-[9px]">Catálogo</span>
+    </button>
+    <button onclick="switchTab('inactive-catalog')" id="mob-nav-inactive-catalog" class="flex flex-col items-center py-1 text-gray-400">
+      <i class="fa-solid fa-box-archive text-base mb-0.5"></i><span class="text-[9px]">Agotados</span>
+    </button>
+    <button onclick="openNewRecordModal()" class="flex flex-col items-center -mt-5 bg-brandGold text-brandDark p-3 rounded-full border-2 border-brandDark shadow-lg active:scale-95 transition-transform">
+      <i class="fa-solid fa-camera text-lg"></i>
+    </button>
+    <button onclick="switchTab('gallery-folders')" id="mob-nav-gallery-folders" class="flex flex-col items-center py-1 text-gray-400">
+      <i class="fa-solid fa-folder-tree text-base mb-0.5"></i><span class="text-[9px]">Carpetas</span>
+    </button>
+    <button onclick="switchTab('powerbi-metrics')" id="mob-nav-powerbi-metrics" class="flex flex-col items-center py-1 text-gray-400">
+      <i class="fa-solid fa-chart-pie text-base mb-0.5"></i><span class="text-[9px]">Métricas</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: AYUDA Y PERMISOS DE CÁMARA (NUEVO) -->
+  <div id="cameraHelpModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-brandBorder p-5 space-y-4 my-auto">
+      <div class="flex items-center space-x-3 text-amber-600">
+        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+        <h3 class="font-bold text-base text-brandDark">Permisos de Cámara y Conexión Local</h3>
+      </div>
+      <p class="text-xs text-gray-700 leading-relaxed font-medium">
+        Al abrir la cámara por primera vez en el celular, el navegador te pedirá un permiso de seguridad. Debes asegurarte de seleccionar <strong>"Permitir"</strong>. Si lo denegaste antes, tendrás que restablecer los permisos en los ajustes del navegador móvil.
+      </p>
+      <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-[11px] text-amber-900 space-y-1">
+        <p><strong>💡 Nota técnica para Red Local (IP):</strong></p>
+        <p>Si abres este archivo mediante red local por HTTP (ej: <code>http://192.168.x.x</code>), los navegadores modernos móviles bloquean la cámara por seguridad. Se recomienda usar <code>localhost</code>, HTTPS, o bien utilizar el botón <strong>"Subir Foto"</strong> que funciona sin restricciones locales.</p>
+      </div>
+      <div class="flex justify-end space-x-2 pt-2">
+        <button onclick="closeCameraHelpModal()" class="bg-brandDark hover:bg-black text-white text-xs font-bold px-4 py-2 rounded-lg">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPLICACIÓN DE FASES Y CRONÓMETRO -->
+  <div id="infoFasesModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-brandBorder my-auto">
+      <div class="bg-brandDark text-white px-5 py-4 flex items-center justify-between border-b border-brandGold/30">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-clock text-brandGold text-lg"></i>
+          <h3 class="font-serif-brand font-bold text-base sm:text-lg">Cronómetro de Tiempo y Días Restantes</h3>
+        </div>
+        <button onclick="closeInfoFasesModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-gray-700 max-h-[80vh] overflow-y-auto">
+        <div class="bg-brandBg p-3.5 rounded-xl border border-brandBorder space-y-2">
+          <h4 class="font-bold text-brandDark text-sm flex items-center space-x-2"><i class="fa-solid fa-hourglass-half text-brandGold"></i><span>Funcionamiento del Contador de Días Restantes</span></h4>
+          <p class="leading-relaxed text-gray-600">El sistema calcula de forma precisa los días que le quedan a cada producto dentro de su etapa actual antes de pasar a la siguiente fase comercial.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+            <span class="font-bold text-emerald-900 block text-xs uppercase">Fase Alta (Días 1 a 21)</span>
+            <p class="text-[11px] text-emerald-700 mt-1">Precio regular y máxima exposición comercial.</p>
+          </div>
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <span class="font-bold text-amber-900 block text-xs uppercase">Fase Media (Días 22 a 42)</span>
+            <p class="text-[11px] text-amber-700 mt-1">Rotación constante y promociones secundarias.</p>
+          </div>
+          <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+            <span class="font-bold text-rose-900 block text-xs uppercase">Fase Salida (Días 43 a 63)</span>
+            <p class="text-[11px] text-rose-700 mt-1">Descuentos activos para acelerar la rotación.</p>
+          </div>
+          <div class="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+            <span class="font-bold text-purple-900 block text-xs uppercase">Liquidación (> 63 Días)</span>
+            <p class="text-[11px] text-purple-700 mt-1">Precio remate para liberar capital e inventario.</p>
+          </div>
+        </div>
+        <div class="bg-sky-50 p-3.5 rounded-xl border border-sky-200 space-y-1.5">
+          <h4 class="font-bold text-sky-900 text-xs sm:text-sm flex items-center space-x-2"><i class="fa-snowflake text-sky-600"></i><span>Fase "Congelado ❄️"</span></h4>
+          <p class="text-xs text-sky-800 leading-relaxed">Al seleccionar <strong>Congelado ❄️</strong>, el contador de días restantes se detiene por completo y no sumará más antigüedad hasta que descongeles el producto.</p>
+        </div>
+      </div>
+      <div class="bg-gray-100 px-5 py-3 text-right border-t border-gray-200">
+        <button onclick="closeInfoFasesModal()" class="bg-brandDark text-white font-bold px-4 py-2 rounded-lg text-xs">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO REGISTRO -->
+  <div id="newRecordModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden border border-brandBorder my-auto">
+      <div class="bg-brandDark text-white px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between border-b border-brandGold/30">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-plus-circle text-brandGold text-sm sm:text-base"></i>
+          <h3 class="font-serif-brand font-bold text-xs sm:text-lg">Nuevo Producto (Padre e Hijos)</h3>
+        </div>
+        <button onclick="closeNewRecordModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg sm:text-xl"></i></button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-4 sm:space-y-6 max-h-[75vh] sm:max-h-[80vh] overflow-y-auto">
+        <div class="border border-brandBorder rounded-xl p-3 sm:p-4 bg-brandBg">
+          <label class="block text-xs font-bold uppercase text-brandDark mb-2 flex items-center justify-between">
+            <span>1. Foto Principal del Producto (Padre)</span>
+            <span id="photoStatusBadge" class="text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded">Pendiente</span>
+          </label>
+
+          <div class="relative w-full h-44 sm:h-56 bg-black rounded-lg overflow-hidden flex items-center justify-center border border-gray-300">
+            <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+            <canvas id="cameraCanvas" class="hidden"></canvas>
+            <img id="photoPreview" src="" alt="Previsualización" class="w-full h-full object-contain hidden bg-black">
+            <div id="cameraPlaceholder" class="text-center text-gray-400 p-3">
+              <i class="fa-solid fa-camera text-3xl sm:text-4xl mb-1.5 text-brandGold"></i>
+              <p class="text-xs">Toma una foto en vivo o sube una imagen.</p>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div id="cameraStartControls" class="flex items-center space-x-2 w-full sm:w-auto justify-between sm:justify-start">
+              <button type="button" onclick="startCamera()" class="bg-brandDark hover:bg-black text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center space-x-1.5">
+                <i class="fa-solid fa-video"></i><span>Abrir Cámara</span>
+              </button>
+              <label class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer flex items-center space-x-1.5">
+                <i class="fa-solid fa-upload"></i><span>Subir Foto</span>
+                <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)" class="hidden">
+              </label>
+            </div>
+
+            <button type="button" id="btnSnapPhoto" onclick="takePhoto()" class="hidden w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center justify-center space-x-1.5">
+              <i class="fa-solid fa-circle-dot text-sm"></i><span>Capturar Foto</span>
+            </button>
+
+            <div id="approvalControls" class="hidden flex items-center space-x-2 w-full sm:w-auto justify-end">
+              <button type="button" onclick="rejectPhoto()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold px-3 py-2 rounded-lg flex items-center space-x-1"><i class="fa-solid fa-rotate-left"></i><span>Reintentar</span></button>
+              <button type="button" onclick="approvePhoto()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center space-x-1"><i class="fa-solid fa-check"></i><span>Aprobar Foto</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Proveedor *</label>
+            <select id="inputSupplier" onchange="generateSKUPadre()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none bg-white">
+              <option value="DG">DG - Diseños Guillermo</option>
+              <option value="PL">PL - PILAS</option>
+              <option value="EE">EE - El Paisa</option>
+              <option value="ML">ML - Melissa</option>
+              <option value="CR">CR - Conrao</option>
+              <option value="EB">EB - Don Arturo</option>
+              <option value="GX">GX - Goxi</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Categoría *</label>
+            <select id="inputCategory" onchange="generateSKUPadre()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none bg-white">
+              <option value="Calzado">Calzado</option>
+              <option value="Bolsos">Bolsos</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Matelin">Matelin</option>
+              <option value="Cartera">Cartera</option>
+              <option value="Correa">Correa</option>
+              <option value="Billetera">Billetera</option>
+              <option value="Canguro">Canguro</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Descripción / Nombre Producto *</label>
+            <input type="text" id="inputDescription" oninput="generateSKUPadre()" placeholder="Ej: Sandalia Tacón Elegante" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">SKU Padre (Modelo General)</label>
+            <input type="text" id="inputSKUPadre" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm font-mono bg-gray-50 focus:ring-2 focus:ring-brandGold outline-none uppercase" placeholder="DG-CAL-SAN">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Costo Unitario ($ COP) *</label>
+            <input type="number" id="inputCost" placeholder="45000" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Precio Detal ($ COP) *</label>
+            <input type="number" id="inputPriceDetal" placeholder="110000" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Precio Mayorista ($ COP) *</label>
+            <input type="number" id="inputPriceWholesale" placeholder="85000" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-brandGold outline-none">
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Accesorios Extras Incluidos</label>
+            <div class="flex space-x-2 mb-2">
+              <input type="text" id="inputExtraText" placeholder="Ej: Correa removible, Caja..." class="flex-grow px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-brandGold outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();addExtraItem();}">
+              <button type="button" onclick="addExtraItem()" class="bg-brandDark hover:bg-black text-white font-bold text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Agregar</span></button>
+            </div>
+            <div id="extrasTagsContainer" class="flex flex-wrap gap-1.5 min-h-[28px] p-1.5 bg-gray-50 border border-gray-200 rounded-lg">
+              <span class="text-[11px] text-gray-400 italic font-normal py-0.5 px-1">Escribe un accesorio y presiona Agregar.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-200 pt-3">
+          <h4 class="font-bold text-xs uppercase text-brandDark mb-2 flex items-center justify-between">
+            <span>2. Variantes (Productos Hijos con Referencia Única Extra)</span>
+            <span class="text-[10px] text-gray-500 font-normal">Talla + Color + Ref. Única Extra</span>
+          </h4>
+          <div id="variantsContainer" class="space-y-3"></div>
+          <button type="button" onclick="addVariantRow()" class="mt-2 text-xs font-bold text-brandGold hover:text-yellow-700 flex items-center space-x-1">
+            <i class="fa-solid fa-plus"></i><span>Agregar otra Variante (Hijo)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-gray-100 px-4 sm:px-6 py-3 flex items-center justify-between border-t border-gray-200">
+        <button type="button" onclick="closeNewRecordModal()" class="text-xs font-semibold text-gray-600 hover:text-gray-800">Cancelar</button>
+        <button type="button" onclick="saveNewRecord()" class="bg-brandDark hover:bg-black text-white font-bold px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm shadow-md">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR PRODUCTO -->
+  <div id="editRecordModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden border border-brandBorder my-auto">
+      <div class="bg-brandDark text-white px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between border-b border-brandGold/30">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-pen-to-square text-brandGold text-sm sm:text-base"></i>
+          <h3 class="font-serif-brand font-bold text-xs sm:text-lg">Editar Producto, SKU Hijos y Referencias Únicas Extras</h3>
+        </div>
+        <button onclick="closeEditRecordModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg sm:text-xl"></i></button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-4 sm:space-y-6 max-h-[75vh] sm:max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="editPadreId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Proveedor</label>
+            <select id="editSupplier" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm bg-white">
+              <option value="DG">DG - Diseños Guillermo</option>
+              <option value="PL">PL - PILAS</option>
+              <option value="EE">EE - El Paisa</option>
+              <option value="ML">ML - Melissa</option>
+              <option value="CR">CR - Conrao</option>
+              <option value="EB">EB - Don Arturo</option>
+              <option value="GX">GX - Goxi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Categoría</label>
+            <select id="editCategory" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm bg-white">
+              <option value="Calzado">Calzado</option>
+              <option value="Bolsos">Bolsos</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Matelin">Matelin</option>
+              <option value="Cartera">Cartera</option>
+              <option value="Correa">Correa</option>
+              <option value="Billetera">Billetera</option>
+              <option value="Canguro">Canguro</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Descripción / Nombre Modelo</label>
+            <input type="text" id="editDescription" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">SKU Padre</label>
+            <input type="text" id="editSKUPadre" readonly class="w-full px-3 py-2 border border-gray-200 bg-gray-100 rounded-lg text-xs sm:text-sm font-mono text-gray-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Costo Unitario ($ COP)</label>
+            <input type="number" id="editCost" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Precio Detal ($ COP)</label>
+            <input type="number" id="editPriceDetal" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Precio Mayorista ($ COP)</label>
+            <input type="number" id="editPriceWholesale" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+          </div>
+        </div>
+
+        <div class="border-t border-gray-200 pt-3">
+          <h4 class="font-bold text-xs uppercase text-brandDark mb-2">Edición de Variantes Hijos (SKU, Ref. Única Extra y Stock)</h4>
+          <div id="editVariantsList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="bg-gray-100 px-4 sm:px-6 py-3 flex items-center justify-between border-t border-gray-200">
+        <button type="button" onclick="closeEditRecordModal()" class="text-xs font-semibold text-gray-600 hover:text-gray-800">Cancelar</button>
+        <button type="button" onclick="saveEditedRecord()" class="bg-brandGold hover:bg-yellow-600 text-brandDark font-bold px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm shadow-md">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR VENTA -->
+  <div id="saleModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden border border-brandBorder my-auto">
+      <div class="bg-brandDark text-white px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-cash-register text-brandGold text-sm sm:text-base"></i>
+          <h3 class="font-serif-brand font-bold text-xs sm:text-base">Registrar Venta / Descuento</h3>
+        </div>
+        <button onclick="closeSaleModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 sm:space-y-4 text-xs">
+        <div class="bg-brandBg p-3 rounded-lg border border-brandBorder flex items-center space-x-3">
+          <img id="saleModalHijoImg" src="" alt="Hijo" class="w-12 h-12 object-cover rounded border border-gray-300 flex-shrink-0">
+          <div class="flex-grow">
+            <div id="saleModalSKUHijo" class="font-mono font-bold text-xs text-brandGold">SKU-HIJO-001</div>
+            <div id="saleModalRefUnica" class="text-[10px] text-gray-500 font-mono"></div>
+            <div id="saleModalTitle" class="font-bold text-xs sm:text-sm text-brandDark mt-0.5">Descripción Producto</div>
+            <div class="text-[11px] text-gray-500 mt-0.5 flex justify-between">
+              <span>Stock Actual: <strong id="saleModalCurrentStock" class="text-brandDark">0</strong> un</span>
+              <span>Costo: <strong id="saleModalUnitCost" class="text-brandDark">$0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Modalidad de Venta *</label>
+          <select id="saleTypeSelect" onchange="updateSaleModalPrice()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-brandGold outline-none bg-white">
+            <option value="DETAL">DETAL (Precio Regular)</option>
+            <option value="MAYORISTA">MAYORISTA (Precio por Mayor)</option>
+            <option value="DESCUENTO">DESCUENTO / LIQUIDACIÓN</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Cantidad Vendida *</label>
+          <input type="number" id="saleQuantityInput" oninput="calculateSaleProfit()" min="1" value="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-brandGold outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Precio Efectivo por Unidad ($ COP) *</label>
+          <input type="number" id="salePriceEffectiveInput" oninput="calculateSaleProfit()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-brandGold outline-none">
+        </div>
+
+        <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg flex justify-between items-center">
+          <span class="text-emerald-800 font-semibold">Utilidad Estimada:</span>
+          <span id="saleProfitCalculated" class="font-extrabold text-emerald-700 text-xs sm:text-sm">$0 COP</span>
+        </div>
+      </div>
+
+      <div class="bg-gray-100 px-4 sm:px-5 py-3 flex justify-between items-center border-t border-gray-200">
+        <button onclick="closeSaleModal()" class="text-xs font-semibold text-gray-600 hover:text-gray-800">Cancelar</button>
+        <button onclick="confirmSaleProcess()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow-md">Confirmar Venta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SALIDA ESPECIAL -->
+  <div id="lossModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden border border-brandBorder my-auto">
+      <div class="bg-rose-950 text-white px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between border-b border-rose-800">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-box-tissue text-rose-400 text-sm sm:text-base"></i>
+          <h3 class="font-serif-brand font-bold text-xs sm:text-base">Salida de Inventario / Baja</h3>
+        </div>
+        <button onclick="closeLossModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 sm:space-y-4 text-xs">
+        <div class="bg-rose-50 p-3 rounded-lg border border-rose-200 flex items-center space-x-3">
+          <img id="lossModalHijoImg" src="" alt="Hijo" class="w-12 h-12 object-cover rounded border border-rose-300 flex-shrink-0">
+          <div class="flex-grow">
+            <div id="lossModalSKUHijo" class="font-mono font-bold text-xs text-rose-900">SKU-HIJO</div>
+            <div id="lossModalTitle" class="font-bold text-xs text-rose-950 mt-0.5">Descripción Producto</div>
+            <div class="text-[11px] text-rose-700 mt-0.5">Stock disponible: <strong id="lossModalCurrentStock" class="text-rose-950">0</strong> un</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Motivo de Salida *</label>
+          <select id="lossReasonSelect" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+            <option value="Daño / Defecto de fábrica">Daño / Defecto de fábrica</option>
+            <option value="Pérdida / Extravío">Pérdida / Extravío</option>
+            <option value="Obsequio / Muestra comercial">Obsequio / Muestra comercial</option>
+            <option value="Compensación / Ajuste">Compensación / Ajuste de inventario</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Cantidad a dar de Baja *</label>
+          <input type="number" id="lossQuantityInput" min="1" value="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-rose-500 outline-none">
+        </div>
+      </div>
+
+      <div class="bg-gray-100 px-4 sm:px-5 py-3 flex justify-between items-center border-t border-gray-200">
+        <button onclick="closeLossModal()" class="text-xs font-semibold text-gray-600 hover:text-gray-800">Cancelar</button>
+        <button onclick="confirmLossProcess()" class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow-md">Confirmar Salida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="customToast" class="fixed top-5 right-5 z-50 bg-brandDark text-white border border-brandGold/50 px-4 py-3 rounded-xl shadow-2xl hidden flex items-center space-x-3 transition-all">
+    <i id="customToastIcon" class="fa-solid fa-circle-check text-brandGold text-lg"></i>
+    <span id="customToastMsg" class="text-xs font-semibold">Mensaje de notificación</span>
+  </div>
+
+  <script>
+    const SUPPLIER_NAMES = {
+      'DG': 'Diseños Guillermo',
+      'PL': 'PILAS',
+      'EE': 'El Paisa',
+      'ML': 'Melissa',
+      'CR': 'Conrao',
+      'EB': 'Don Arturo',
+      'GX': 'Goxi'
+    };
+
+    let inventory = [];
+    let currentActiveTab = 'active-catalog';
+    let currentDeviceMode = 'auto'; 
+    let currentCatalogLayout = 'grid'; 
+    let currentGalleryGroupBy = 'category';
+    let currentGallerySubTab = 'folders';
+    let mediaStream = null;
+    let currentPhotoBase64 = null;
+    let selectedHijoForSale = null;
+    let selectedHijoForLoss = null;
+    let currentExtrasList = [];
+
+    function getTwoConsonants(text) {
+      if (!text) return 'XX';
+      const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+      const consonants = normalized.replace(/[^BCDFGHJKLMNPQRSTVWXYZ]/g, '');
+      if (consonants.length >= 2) return consonants.substring(0, 2);
+      if (consonants.length === 1) return consonants + 'X';
+      return 'XX';
+    }
+
+    const SEED_DATA = [
+      {
+        id: 100, tipo: 'PADRE', proveedor: 'DG', categoria: 'Calzado', skuPadre: 'DG-CAL-DALL', skuHijo: '', refUnicaHijo: '',
+        descripcion: 'Sandalia Tacón Vestir DALL', talla: '', color: '', stockInicial: 13, stockActual: 12, ventasRealizadas: 1,
+        costoUnitario: 48000, precioDetal: 115000, precioMayorista: 88000, tipoVentaReal: '', precioVentaEfectivo: 0,
+        fechaIngreso: new Date(Date.now() - (10 * 24 * 60 * 60 * 1000)).toISOString().replace('T', ' ').substring(0, 19), 
+        fechaBaja: '', estado: 'ACTIVO', marcaEliminacion: 'NO', faseManual: '',
+        accesorios: ['Empaque aroma', 'Caja lujo'],
+        imagen: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80',
+        diasEnFaseAlta: 10, diasEnFaseMedia: 0, diasEnFaseSalida: 0
+      },
+      {
+        id: 101, tipo: 'HIJO', proveedor: 'DG', categoria: 'Calzado', skuPadre: 'DG-CAL-DALL',
+        skuHijo: 'DG-CAL-DALL-36-ND', refUnicaHijo: 'RF-ND-MP', descripcion: 'Sandalia Tacón Vestir DALL', talla: '36', color: 'Nude',
+        stockInicial: 5, stockActual: 4, ventasRealizadas: 1, costoUnitario: 48000, precioDetal: 115000, precioMayorista: 88000,
+        tipoVentaReal: 'DETAL', precioVentaEfectivo: 115000, 
+        fechaIngreso: new Date(Date.now() - (10 * 24 * 60 * 60 * 1000)).toISOString().replace('T', ' ').substring(0, 19), 
+        fechaBaja: '', estado: 'ACTIVO', marcaEliminacion: 'NO', faseManual: '', accesorios: [],
+        imagen: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80',
+        diasEnFaseAlta: 10, diasEnFaseMedia: 0, diasEnFaseSalida: 0
+      }
+    ];
+
+    window.onload = function() {
+      loadInventoryFromStorage();
+      setupKeyboardShortcuts();
+      setDeviceMode('auto');
+      renderCatalog();
+      updatePowerBIMetrics();
+    };
+
+    function notify(message, isSuccess = true) {
+      const toast = document.getElementById('customToast');
+      const msgEl = document.getElementById('customToastMsg');
+      const iconEl = document.getElementById('customToastIcon');
+
+      msgEl.innerText = message;
+      iconEl.className = isSuccess ? 'fa-solid fa-circle-check text-emerald-400 text-lg' : 'fa-solid fa-circle-exclamation text-rose-400 text-lg';
+
+      toast.classList.remove('hidden');
+      setTimeout(() => { toast.classList.add('hidden'); }, 3500);
+    }
+
+    function setupKeyboardShortcuts() {
+      window.addEventListener('keydown', function(e) {
+        if ((e.altKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          openNewRecordModal();
+        } else if (e.ctrlKey && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          const search = document.getElementById('searchInput');
+          if (search) search.focus();
+        } else if (e.key === 'Escape') {
+          closeNewRecordModal();
+          closeEditRecordModal();
+          closeSaleModal();
+          closeLossModal();
+          closeInfoFasesModal();
+          closeCameraHelpModal();
+        }
+      });
+    }
+
+    // Modal de permisos de cámara y advertencia local
+    function openCameraHelpModal() {
+      document.getElementById('cameraHelpModal').classList.remove('hidden');
+    }
+    function closeCameraHelpModal() {
+      document.getElementById('cameraHelpModal').classList.add('hidden');
+    }
+
+    // Sistema robusto de cámara con múltiples fallbacks para móviles
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        openCameraHelpModal();
+        return;
+      }
+
+      try {
+        let stream;
+        try {
+          // Intento 1: Cámara trasera forzada
+          stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: { exact: 'environment' } } 
+          });
+        } catch (e1) {
+          try {
+            // Intento 2: Cámara trasera preferida
+            stream = await navigator.mediaDevices.getUserMedia({ 
+              video: { facingMode: 'environment' } 
+            });
+          } catch (e2) {
+            // Intento 3: Cualquier cámara disponible
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          }
+        }
+
+        mediaStream = stream;
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = stream;
+        video.setAttribute('playsinline', true);
+        video.play();
+        
+        video.classList.remove('hidden');
+        document.getElementById('cameraPlaceholder').classList.add('hidden');
+        document.getElementById('photoPreview').classList.add('hidden');
+        document.getElementById('btnSnapPhoto').classList.remove('hidden');
+        document.getElementById('cameraStartControls').classList.add('hidden');
+      } catch (err) {
+        console.error("Error al acceder a la cámara:", err);
+        openCameraHelpModal();
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      if (video) video.classList.add('hidden');
+    }
+
+    async function takePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      const rawBase64 = canvas.toDataURL('image/jpeg');
+      currentPhotoBase64 = await compressImage(rawBase64);
+      stopCamera();
+
+      const preview = document.getElementById('photoPreview');
+      preview.src = currentPhotoBase64;
+      preview.classList.remove('hidden');
+
+      document.getElementById('btnSnapPhoto').classList.add('hidden');
+      document.getElementById('approvalControls').classList.remove('hidden');
+      
+      const badge = document.getElementById('photoStatusBadge');
+      badge.innerText = 'En Revisión';
+      badge.className = 'text-[10px] bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded';
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+          currentPhotoBase64 = await compressImage(e.target.result);
+          stopCamera();
+          
+          const preview = document.getElementById('photoPreview');
+          preview.src = currentPhotoBase64;
+          preview.classList.remove('hidden');
+          document.getElementById('cameraPlaceholder').classList.add('hidden');
+
+          document.getElementById('cameraStartControls').classList.add('hidden');
+          document.getElementById('approvalControls').classList.remove('hidden');
+
+          const badge = document.getElementById('photoStatusBadge');
+          badge.innerText = 'En Revisión';
+          badge.className = 'text-[10px] bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function approvePhoto() {
+      const badge = document.getElementById('photoStatusBadge');
+      badge.innerText = 'Foto Aprobada';
+      badge.className = 'text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded';
+      document.getElementById('approvalControls').classList.add('hidden');
+      document.getElementById('cameraStartControls').classList.remove('hidden');
+    }
+
+    function rejectPhoto() {
+      resetPhotoState();
+      startCamera();
+    }
+
+    function resetPhotoState() {
+      stopCamera();
+      currentPhotoBase64 = null;
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('cameraPlaceholder').classList.remove('hidden');
+      document.getElementById('cameraStartControls').classList.remove('hidden');
+      document.getElementById('btnSnapPhoto').classList.add('hidden');
+      document.getElementById('approvalControls').classList.add('hidden');
+
+      const badge = document.getElementById('photoStatusBadge');
+      badge.innerText = 'Pendiente';
+      badge.className = 'text-[10px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded';
+    }
+
+    function compressImage(base64Str, maxWidth = 400, maxHeight = 400, quality = 0.7) {
+      return new Promise((resolve) => {
+        if (!base64Str || !base64Str.startsWith('data:image')) {
+          return resolve(base64Str);
+        }
+        const img = new Image();
+        img.src = base64Str;
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+          } else {
+            if (height > maxHeight) {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(base64Str);
+      });
+    }
+
+    // Resto del código de inventario y lógicas del sistema
+    function calculateDaysInInventory(fechaIngreso, fechaBaja, isFrozen = false, fechaCongelado = null) {
+      const start = new Date(fechaIngreso);
+      const end = isFrozen && fechaCongelado ? new Date(fechaCongelado) : (fechaBaja ? new Date(fechaBaja) : new Date());
+      const diffTime = Math.abs(end - start);
+      return Math.floor(diffTime / (1000 * 60 * 60 * 24)) || 0;
+    }
+
+    function getAutoLifecyclePhase(days, stockActual) {
+      if (stockActual === 0) return 'Agotado';
+      if (days <= 21) return `Fase Alta (Quedan ${21 - days}d)`;
+      if (days <= 42) return `Fase Media (Quedan ${42 - days}d)`;
+      if (days <= 63) return `Fase Salida (Quedan ${63 - days}d)`;
+      return 'Liquidación (>63d)';
+    }
+
+    function getEffectiveLifecyclePhase(item) {
+      if (item.stockActual === 0) return 'Agotado';
+      if (item.faseManual === 'Congelado') return 'Congelado ❄️';
+      if (item.faseManual) return item.faseManual;
+      const days = calculateDaysInInventory(item.fechaIngreso, item.fechaBaja, false);
+      return getAutoLifecyclePhase(days, item.stockActual);
+    }
+
+    function calculateABC(costUnit, stockInitial) {
+      const totalCost = costUnit * stockInitial;
+      if (totalCost >= 500000) return 'A';
+      if (totalCost >= 200000) return 'B';
+      return 'C';
+    }
+
+    function setDeviceMode(mode) {
+      currentDeviceMode = mode;
+      document.body.classList.remove('is-mobile-view', 'is-pc-view');
+      const btnAuto = document.getElementById('btn-mode-auto');
+      const btnMob = document.getElementById('btn-mode-mobile');
+      const btnPc = document.getElementById('btn-mode-pc');
+      [btnAuto, btnMob, btnPc].forEach(b => { if (b) b.className = 'px-2 py-1 rounded text-gray-400 hover:text-white'; });
+      if (mode === 'mobile') {
+        document.body.classList.add('is-mobile-view');
+        if (btnMob) btnMob.className = 'px-2 py-1 rounded text-brandGold bg-brandDark font-bold';
+      } else if (mode === 'pc') {
+        document.body.classList.add('is-pc-view');
+        if (btnPc) btnPc.className = 'px-2 py-1 rounded text-brandGold bg-brandDark font-bold';
+      } else {
+        if (btnAuto) btnAuto.className = 'px-2 py-1 rounded text-brandGold bg-brandDark font-bold';
+      }
+      renderCatalog();
+    }
+
+    function setCatalogLayout(layout) {
+      currentCatalogLayout = layout;
+      const btnGrid = document.getElementById('btn-layout-grid');
+      const btnTable = document.getElementById('btn-layout-table');
+      if (layout === 'grid') {
+        btnGrid.className = 'bg-brandDark text-white px-3 py-1 rounded text-xs font-semibold flex items-center space-x-1';
+        btnTable.className = 'bg-gray-200 text-gray-700 hover:bg-gray-300 px-3 py-1 rounded text-xs font-semibold flex items-center space-x-1';
+      } else {
+        btnTable.className = 'bg-brandDark text-white px-3 py-1 rounded text-xs font-semibold flex items-center space-x-1';
+        btnGrid.className = 'bg-gray-200 text-gray-700 hover:bg-gray-300 px-3 py-1 rounded text-xs font-semibold flex items-center space-x-1';
+      }
+      renderCatalog();
+    }
+
+    function toggleMobileFilters() {
+      const container = document.getElementById('filterInputsContainer');
+      const txt = document.getElementById('mobileFilterToggleTxt');
+      if (container.classList.contains('hidden')) {
+        container.classList.remove('hidden');
+        txt.innerText = 'Ocultar Filtros';
+      } else {
+        container.classList.add('hidden');
+        txt.innerText = 'Mostrar Filtros';
+      }
+    }
+
+    function openInfoFasesModal() { document.getElementById('infoFasesModal').classList.remove('hidden'); }
+    function closeInfoFasesModal() { document.getElementById('infoFasesModal').classList.add('hidden'); }
+
+    function loadInventoryFromStorage() {
+      const stored = localStorage.getItem('DG_INVENTORY_DATA_V4');
+      if (stored) {
+        try { inventory = JSON.parse(stored); } catch(e) { inventory = [...SEED_DATA]; }
+      } else {
+        inventory = [...SEED_DATA];
+        saveInventoryToStorage();
+      }
+    }
+
+    function saveInventoryToStorage() {
+      try { localStorage.setItem('DG_INVENTORY_DATA_V4', JSON.stringify(inventory)); } catch (err) {}
+    }
+
+    function switchTab(tabId) {
+      currentActiveTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-brandGold', 'text-brandGold', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-gray-400');
+      });
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-transparent', 'text-gray-400');
+        activeBtn.classList.add('border-brandGold', 'text-brandGold', 'font-semibold');
+      }
+      document.querySelectorAll('.mobile-bottom-dock button').forEach(btn => {
+        btn.classList.remove('text-brandGold', 'font-bold');
+        btn.classList.add('text-gray-400');
+      });
+      const mobBtn = document.getElementById(`mob-nav-${tabId}`);
+      if (mobBtn) {
+        mobBtn.classList.remove('text-gray-400');
+        mobBtn.classList.add('text-brandGold', 'font-bold');
+      }
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+      const activeContent = document.getElementById(`view-${tabId}`);
+      if (activeContent) activeContent.classList.remove('hidden');
+
+      const filterBar = document.getElementById('filter-bar');
+      if (tabId === 'active-catalog' || tabId === 'inactive-catalog') {
+        filterBar.classList.remove('hidden');
+      } else {
+        filterBar.classList.add('hidden');
+      }
+
+      renderCatalog();
+      if (tabId === 'gallery-folders') {
+        if (currentGallerySubTab === 'catalog') renderGalleryCatalog();
+        else renderGalleryFolders();
+      }
+      if (tabId === 'powerbi-metrics') updatePowerBIMetrics();
+    }
+
+    function renderCatalog() {
+      const activeGrid = document.getElementById('catalog-grid');
+      const inactiveGrid = document.getElementById('inactive-catalog-grid');
+      const tableContainer = document.getElementById('catalog-table-container');
+      const tableBody = document.getElementById('catalog-table-body');
+      const activeEmpty = document.getElementById('active-empty-state');
+      const inactiveEmpty = document.getElementById('inactive-empty-state');
+
+      if (!activeGrid || !inactiveGrid || !tableBody) return;
+
+      activeGrid.innerHTML = '';
+      inactiveGrid.innerHTML = '';
+      tableBody.innerHTML = '';
+
+      const searchTxt = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const supplierVal = document.getElementById('filterSupplier')?.value || 'ALL';
+      const categoryVal = document.getElementById('filterCategory')?.value || 'ALL';
+      const lifecycleVal = document.getElementById('filterLifecycle')?.value || 'ALL';
+
+      const parents = inventory.filter(i => i.tipo === 'PADRE' && i.marcaEliminacion !== 'SI');
+      let activeCount = 0;
+      let inactiveCount = 0;
+      let totalActiveInvestment = 0;
+
+      parents.forEach(padre => {
+        const hijos = inventory.filter(i => i.tipo === 'HIJO' && i.skuPadre === padre.skuPadre && i.marcaEliminacion !== 'SI');
+        const totalStock = hijos.reduce((sum, h) => sum + h.stockActual, 0);
+        const effectivePhase = getEffectiveLifecyclePhase({ ...padre, stockActual: totalStock });
+        const isFrozen = (padre.faseManual === 'Congelado');
+        const daysInInv = calculateDaysInInventory(padre.fechaIngreso, padre.fechaBaja, isFrozen, padre.fechaCongelado);
+        const abcCategory = calculateABC(padre.costoUnitario, padre.stockInicial);
+
+        const matchesSearch = padre.skuPadre.toLowerCase().includes(searchTxt) || padre.descripcion.toLowerCase().includes(searchTxt) || hijos.some(h => (h.skuHijo || '').toLowerCase().includes(searchTxt) || (h.refUnicaHijo || '').toLowerCase().includes(searchTxt));
+        const matchesSupplier = (supplierVal === 'ALL' || padre.proveedor === supplierVal);
+        const matchesCategory = (categoryVal === 'ALL' || padre.categoria === categoryVal);
+        
+        let matchesLifecycle = true;
+        if (lifecycleVal !== 'ALL') {
+          if (lifecycleVal === 'Alta') matchesLifecycle = effectivePhase.includes('Alta');
+          else if (lifecycleVal === 'Media') matchesLifecycle = effectivePhase.includes('Media');
+          else if (lifecycleVal === 'Salida') matchesLifecycle = effectivePhase.includes('Salida');
+          else if (lifecycleVal === 'Liquidacion') matchesLifecycle = effectivePhase.includes('Liquidación');
+          else if (lifecycleVal === 'Congelado') matchesLifecycle = effectivePhase.includes('Congelado');
+          else if (lifecycleVal === 'Agotado') matchesLifecycle = (totalStock === 0);
+        }
+
+        if (!matchesSearch || !matchesSupplier || !matchesCategory || !matchesLifecycle) return;
+
+        const isProductActive = (totalStock > 0);
+        if (isProductActive) {
+          activeCount++;
+          totalActiveInvestment += (totalStock * padre.costoUnitario);
+        } else {
+          inactiveCount++;
+        }
+
+        const cardHTML = createPadreCardHTML(padre, hijos, totalStock, effectivePhase, daysInInv, abcCategory);
+
+        if (isProductActive && currentActiveTab === 'active-catalog') {
+          activeGrid.innerHTML += cardHTML;
+          tableBody.innerHTML += createPadreTableRowHTML(padre, hijos, totalStock, effectivePhase);
+        } else if (!isProductActive && currentActiveTab === 'inactive-catalog') {
+          inactiveGrid.innerHTML += cardHTML;
+        }
+      });
+
+      if (currentCatalogLayout === 'table' && currentActiveTab === 'active-catalog') {
+        activeGrid.classList.add('hidden');
+        tableContainer.classList.remove('hidden');
+      } else {
+        activeGrid.classList.remove('hidden');
+        tableContainer.classList.add('hidden');
+      }
+
+      document.getElementById('badge-active-count').innerText = activeCount;
+      document.getElementById('badge-inactive-count').innerText = inactiveCount;
+      document.getElementById('total-active-investment').innerText = `$${totalActiveInvestment.toLocaleString('es-CO')} COP`;
+
+      if (activeCount === 0 && currentActiveTab === 'active-catalog') activeEmpty.classList.remove('hidden');
+      else activeEmpty.classList.add('hidden');
+
+      if (inactiveCount === 0 && currentActiveTab === 'inactive-catalog') inactiveEmpty.classList.remove('hidden');
+      else inactiveEmpty.classList.add('hidden');
+    }
+
+    function createPadreCardHTML(padre, hijos, totalStock, effectivePhase, daysInInv, abcCategory) {
+      let phaseBadgeStyle = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      if (effectivePhase.includes('Media')) phaseBadgeStyle = 'bg-amber-100 text-amber-800 border-amber-300';
+      if (effectivePhase.includes('Salida')) phaseBadgeStyle = 'bg-rose-100 text-rose-800 border-rose-300';
+      if (effectivePhase.includes('Liquidación')) phaseBadgeStyle = 'bg-purple-100 text-purple-800 border-purple-300';
+      if (effectivePhase.includes('Congelado')) phaseBadgeStyle = 'bg-sky-100 text-sky-800 border-sky-300';
+      if (totalStock === 0) phaseBadgeStyle = 'bg-gray-200 text-gray-700 border-gray-400';
+
+      const imageSrc = padre.imagen || 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400&q=80';
+      let hijosTableRows = '';
+      hijos.forEach(hijo => {
+        const hijoImg = hijo.imagen || padre.imagen || imageSrc;
+        hijosTableRows += `
+          <tr class="border-b border-gray-100 text-xs hover:bg-gray-50">
+            <td class="py-2 px-2 flex items-center space-x-2">
+              <img src="${hijoImg}" alt="${hijo.skuHijo}" class="w-7 h-7 object-cover rounded border border-gray-300 flex-shrink-0">
+              <div>
+                <span class="font-mono font-bold text-gray-700 text-[11px] block">${hijo.skuHijo}</span>
+                ${hijo.refUnicaHijo ? `<span class="font-mono text-[9px] text-brandGold block">Ref: ${hijo.refUnicaHijo}</span>` : ''}
+              </div>
+            </td>
+            <td class="py-2 px-2 font-medium">${hijo.talla}</td>
+            <td class="py-2 px-2">${hijo.color}</td>
+            <td class="py-2 px-2 font-bold ${hijo.stockActual > 0 ? 'text-emerald-700' : 'text-rose-600'}">${hijo.stockActual}</td>
+            <td class="py-2 px-2 font-semibold text-right">$${hijo.precioDetal.toLocaleString('es-CO')}</td>
+            <td class="py-2 px-2 text-right space-x-1">
+              ${hijo.stockActual > 0 ? `
+                <button onclick="openSaleModal(${hijo.id})" title="Registrar Venta" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] px-2 py-1 rounded shadow-sm"><i class="fa-solid fa-cart-shopping mr-0.5"></i> Vender</button>
+                <button onclick="openLossModal(${hijo.id})" title="Salida por Pérdida/Baja" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[10px] px-2 py-1 rounded border border-rose-300"><i class="fa-solid fa-box-tissue"></i></button>
+              ` : `<span class="text-[9px] bg-gray-100 text-gray-500 font-bold px-1.5 py-0.5 rounded">Agotado</span>`}
+            </td>
+          </tr>
+        `;
+      });
+
+      let extrasBadgesHTML = '';
+      if (Array.isArray(padre.accesorios) && padre.accesorios.length > 0) {
+        extrasBadgesHTML = padre.accesorios.map(acc => `<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-[10px] font-semibold border border-amber-200">${acc}</span>`).join(' ');
+      }
+
+      return `
+        <div class="bg-white rounded-xl border border-brandBorder shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col">
+          <div class="relative h-40 sm:h-48 bg-gray-100 border-b border-gray-200">
+            <img src="${imageSrc}" alt="${padre.descripcion}" class="w-full h-full object-cover">
+            <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-brandDark text-brandGold border-brandGold/40">${padre.proveedor}</span>
+              <span class="text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded border ${phaseBadgeStyle}">${effectivePhase}</span>
+            </div>
+            <div class="absolute top-2.5 right-2.5">
+              <span class="text-[9px] sm:text-[10px] font-bold bg-white/95 text-brandDark px-2 py-0.5 rounded border border-gray-300">ABC: ${abcCategory}</span>
+            </div>
+          </div>
+          <div class="p-3.5 sm:p-4 flex-grow space-y-2.5">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="font-mono text-xs font-bold text-brandGold block">${padre.skuPadre}</span>
+                <h3 class="font-bold text-xs sm:text-sm text-brandDark line-clamp-1">${padre.descripcion}</h3>
+              </div>
+              <span class="text-xs bg-brandBg px-2 py-0.5 rounded font-bold text-brandDark border border-brandBorder flex-shrink-0">${totalStock} un</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 bg-brandBg p-2 rounded-lg text-center border border-brandBorder">
+              <div><span class="block text-[8px] sm:text-[9px] font-bold text-gray-400 uppercase">Costo</span><span class="text-[11px] sm:text-xs font-bold text-gray-700">$${padre.costoUnitario.toLocaleString('es-CO')}</span></div>
+              <div><span class="block text-[8px] sm:text-[9px] font-bold text-gray-400 uppercase">Detal</span><span class="text-[11px] sm:text-xs font-bold text-emerald-700">$${padre.precioDetal.toLocaleString('es-CO')}</span></div>
+              <div><span class="block text-[8px] sm:text-[9px] font-bold text-gray-400 uppercase">Mayorista</span><span class="text-[11px] sm:text-xs font-bold text-indigo-700">$${padre.precioMayorista.toLocaleString('es-CO')}</span></div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <span class="text-[10px] sm:text-[11px] font-bold text-gray-500">Fase Manual:</span>
+              <select onchange="updateManualPhase(${padre.id}, this.value)" class="text-xs p-1 border border-gray-300 rounded bg-white outline-none">
+                <option value="" ${!padre.faseManual ? 'selected' : ''}>-- Auto (${daysInInv}d) --</option>
+                <option value="Congelado" ${padre.faseManual === 'Congelado' ? 'selected' : ''}>Congelado ❄️ (Pausar)</option>
+                <option value="Fase Alta" ${padre.faseManual === 'Fase Alta' ? 'selected' : ''}>Alta (1-21d)</option>
+                <option value="Fase Media" ${padre.faseManual === 'Fase Media' ? 'selected' : ''}>Media (22-42d)</option>
+                <option value="Fase Salida" ${padre.faseManual === 'Fase Salida' ? 'selected' : ''}>Salida (43-63d)</option>
+                <option value="Liquidación Crítica" ${padre.faseManual === 'Liquidación Crítica' ? 'selected' : ''}>Liquidación (>63d)</option>
+              </select>
+            </div>
+            ${extrasBadgesHTML ? `<div class="pt-1 flex flex-wrap gap-1 items-center"><i class="fa-solid fa-gift text-brandGold text-xs mr-1"></i>${extrasBadgesHTML}</div>` : ''}
+            <details class="group border-t border-gray-200 pt-2">
+              <summary class="cursor-pointer font-bold text-xs text-brandDark hover:text-brandGold flex items-center justify-between py-1">
+                <span>Ver Variantes Hijos (${hijos.length})</span><i class="fa-solid fa-chevron-down group-open:rotate-180 transition-transform text-xs"></i>
+              </summary>
+              <div class="mt-2 overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead><tr class="bg-gray-100 text-[9px] uppercase font-bold text-gray-500"><th class="py-1 px-2">SKU / Ref</th><th class="py-1 px-2">Talla</th><th class="py-1 px-2">Color</th><th class="py-1 px-2">Stock</th><th class="py-1 px-2 text-right">Detal</th><th class="py-1 px-2 text-right">Acción</th></tr></thead>
+                  <tbody>${hijosTableRows}</tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          <div class="bg-gray-50 px-3.5 py-2 border-t border-gray-200 text-[10px] text-gray-500 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+              <span>Ingreso: ${padre.fechaIngreso.split(' ')[0]}</span>
+              <button onclick="openEditRecordModal(${padre.id})" class="text-brandDark hover:text-brandGold font-bold flex items-center space-x-1 border border-gray-300 bg-white px-2 py-0.5 rounded shadow-xs"><i class="fa-solid fa-pen-to-square"></i><span>Editar</span></button>
+            </div>
+            <button onclick="markForPermanentDelete(${padre.id})" class="text-rose-600 hover:underline">Eliminar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function createPadreTableRowHTML(padre, hijos, totalStock, effectivePhase) {
+      return `
+        <tr class="border-b border-gray-200 hover:bg-gray-50 font-sans">
+          <td class="py-2.5 px-4 font-mono font-bold text-brandGold">${padre.skuPadre}</td>
+          <td class="py-2.5 px-4 font-semibold text-brandDark">${padre.descripcion}</td>
+          <td class="py-2.5 px-4"><span class="bg-brandDark text-brandGold text-[10px] px-2 py-0.5 rounded font-bold">${padre.proveedor}</span></td>
+          <td class="py-2.5 px-4">${padre.categoria}</td>
+          <td class="py-2.5 px-4 text-center font-bold text-emerald-700">${totalStock} un</td>
+          <td class="py-2.5 px-4 text-right">$${padre.costoUnitario.toLocaleString('es-CO')}</td>
+          <td class="py-2.5 px-4 text-right font-semibold">$${padre.precioDetal.toLocaleString('es-CO')}</td>
+          <td class="py-2.5 px-4 text-right">$${padre.precioMayorista.toLocaleString('es-CO')}</td>
+          <td class="py-2.5 px-4 text-center"><span class="text-[10px] font-bold px-2 py-0.5 rounded border border-gray-300 bg-gray-50">${effectivePhase}</span></td>
+          <td class="py-2.5 px-4 text-center space-x-1"><button onclick="openEditRecordModal(${padre.id})" class="bg-brandDark text-white text-[10px] font-bold px-2 py-1 rounded">Editar</button></td>
+        </tr>
+      `;
+    }
+
+    function applyFilters() { renderCatalog(); }
+
+    function updateManualPhase(padreId, newPhase) {
+      const item = inventory.find(i => i.id === padreId);
+      if (item) {
+        item.faseManual = newPhase;
+        item.fechaCongelado = (newPhase === 'Congelado') ? new Date().toISOString() : null;
+        saveInventoryToStorage();
+        renderCatalog();
+        notify(`Fase actualizada para ${item.skuPadre}`);
+      }
+    }
+
+    function setGallerySubTab(subTab) {
+      currentGallerySubTab = subTab;
+      const btnFolders = document.getElementById('btn-subtab-folders');
+      const btnCatalog = document.getElementById('btn-subtab-catalog');
+      const groupControls = document.getElementById('gallery-group-controls');
+      const catalogControls = document.getElementById('gallery-catalog-controls');
+      const foldersContainer = document.getElementById('gallery-folders-container');
+      const catalogContainer = document.getElementById('gallery-catalog-container');
+
+      if (subTab === 'folders') {
+        btnFolders.className = 'px-3 py-1.5 rounded-md bg-brandDark text-white shadow';
+        btnCatalog.className = 'px-3 py-1.5 rounded-md text-gray-700 hover:bg-gray-200';
+        groupControls.classList.remove('hidden');
+        catalogControls.classList.add('hidden');
+        foldersContainer.classList.remove('hidden');
+        catalogContainer.classList.add('hidden');
+        renderGalleryFolders();
+      } else {
+        btnCatalog.className = 'px-3 py-1.5 rounded-md bg-brandDark text-white shadow';
+        btnFolders.className = 'px-3 py-1.5 rounded-md text-gray-700 hover:bg-gray-200';
+        groupControls.classList.add('hidden');
+        catalogControls.classList.remove('hidden');
+        foldersContainer.classList.add('hidden');
+        catalogContainer.classList.remove('hidden');
+        renderGalleryCatalog();
+      }
+    }
+
+    function renderGalleryCatalog() {
+      const container = document.getElementById('gallery-catalog-container');
+      if (!container) return;
+      container.innerHTML = '';
+      const catFilter = document.getElementById('catalogFilterCategory')?.value || 'ALL';
+      const activeHijos = inventory.filter(i => i.tipo === 'HIJO' && i.stockActual > 0 && i.marcaEliminacion !== 'SI' && (catFilter === 'ALL' || i.categoria === catFilter));
+
+      if (activeHijos.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-xl border border-dashed border-gray-300"><i class="fa-solid fa-book-open text-3xl text-gray-300 mb-2"></i><h3 class="font-bold text-gray-700 text-sm">No hay variantes disponibles para mostrar en el catálogo</h3><p class="text-xs text-gray-500 mt-1">Selecciona otra categoría o agrega inventario a tus productos.</p></div>`;
+        return;
+      }
+
+      activeHijos.forEach(hijo => {
+        const padre = inventory.find(p => p.tipo === 'PADRE' && p.skuPadre === hijo.skuPadre);
+        const imgSrc = hijo.imagen || (padre ? padre.imagen : '') || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80';
+        const accessories = (padre && padre.accesorios) ? padre.accesorios : (hijo.accesorios || []);
+        let extrasBadges = Array.isArray(accessories) && accessories.length > 0 ? accessories.map(acc => `<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-[10px] font-semibold border border-amber-200">${acc}</span>`).join(' ') : '';
+
+        container.innerHTML += `
+          <div class="bg-white rounded-xl border border-brandBorder shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col">
+            <div class="relative h-48 sm:h-56 bg-gray-100 border-b border-gray-200">
+              <img src="${imgSrc}" alt="${hijo.descripcion}" class="w-full h-full object-cover">
+              <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+                <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-brandDark text-brandGold border-brandGold/40">${hijo.proveedor}</span>
+                <span class="text-[9px] sm:text-[10px] font-bold bg-white/90 text-brandDark px-2 py-0.5 rounded border border-gray-300">${hijo.categoria}</span>
+              </div>
+              ${hijo.refUnicaHijo ? `<div class="absolute top-2.5 right-2.5"><span class="text-[9px] sm:text-[10px] font-bold font-mono bg-brandGold text-brandDark px-2 py-0.5 rounded border border-brandGold">Ref: ${hijo.refUnicaHijo}</span></div>` : ''}
+            </div>
+            <div class="p-4 flex-grow flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex justify-between items-start mb-1">
+                  <span class="font-mono text-xs font-bold text-brandGold block">${hijo.skuHijo}</span>
+                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Disponible (${hijo.stockActual} un)</span>
+                </div>
+                <h3 class="font-bold text-sm text-brandDark mb-2 line-clamp-1">${hijo.descripcion}</h3>
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  <span class="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg font-semibold border border-gray-200"><i class="fa-solid fa-ruler-vertical text-brandGold mr-1"></i>Talla: ${hijo.talla}</span>
+                  <span class="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg font-semibold border border-gray-200"><i class="fa-solid fa-palette text-brandGold mr-1"></i>Color: ${hijo.color}</span>
+                </div>
+                ${extrasBadges ? `<div class="pt-1 flex flex-wrap gap-1 items-center"><i class="fa-solid fa-gift text-brandGold text-xs mr-1"></i>${extrasBadges}</div>` : ''}
+              </div>
+              <div>
+                <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl text-center my-1 shadow-inner">
+                  <span class="block text-[9px] sm:text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Precio al Detal</span>
+                  <span class="text-base sm:text-xl font-extrabold text-emerald-700">$${hijo.precioDetal.toLocaleString('es-CO')} COP</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                  <button onclick="downloadProductPhoto('${imgSrc}', '${hijo.skuHijo}.jpg')" class="bg-brandDark hover:bg-black text-white text-xs font-bold py-2 px-2 rounded-lg flex items-center justify-center space-x-1 shadow"><i class="fa-solid fa-download text-brandGold"></i><span>Descargar Foto</span></button>
+                  <button onclick="copyHijoInfo('${hijo.id}')" class="bg-brandGold hover:bg-yellow-600 text-brandDark text-xs font-bold py-2 px-2 rounded-lg flex items-center justify-center space-x-1 shadow"><i class="fa-solid fa-copy"></i><span>Copiar Info</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function copyHijoInfo(hijoId) {
+      const hijo = inventory.find(i => i.id == hijoId);
+      if (!hijo) return;
+      const padre = inventory.find(p => p.tipo === 'PADRE' && p.skuPadre === hijo.skuPadre);
+      const accessories = (padre && padre.accesorios) ? padre.accesorios : (hijo.accesorios || []);
+      const accText = Array.isArray(accessories) && accessories.length > 0 ? `\n🎁 Accesorios: ${accessories.join(', ')}` : '';
+      const refText = hijo.refUnicaHijo ? `\n📌 Ref: ${hijo.refUnicaHijo}` : '';
+      const textToCopy = `✨ *${hijo.descripcion}* ✨\n🏷️ SKU: ${hijo.skuHijo}${refText}\n📏 Talla: ${hijo.talla}\n🎨 Color: ${hijo.color}${accText}\n💰 *Precio Detal: $${hijo.precioDetal.toLocaleString('es-CO')} COP*`;
+
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = textToCopy;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempTextArea);
+      notify('¡Información del producto copiada al portapapeles!');
+    }
+
+    function setGalleryGroupBy(groupBy) {
+      currentGalleryGroupBy = groupBy;
+      const bCat = document.getElementById('btn-group-category');
+      const bRef = document.getElementById('btn-group-reference');
+      const bNam = document.getElementById('btn-group-name');
+      [bCat, bRef, bNam].forEach(b => { if(b) b.className = 'px-3 py-1.5 rounded-md text-gray-700 hover:bg-gray-200'; });
+      if (groupBy === 'category') bCat.className = 'px-3 py-1.5 rounded-md bg-brandDark text-white shadow';
+      if (groupBy === 'reference') bRef.className = 'px-3 py-1.5 rounded-md bg-brandDark text-white shadow';
+      if (groupBy === 'name') bNam.className = 'px-3 py-1.5 rounded-md bg-brandDark text-white shadow';
+      renderGalleryFolders();
+    }
+
+    function renderGalleryFolders() {
+      const container = document.getElementById('gallery-folders-container');
+      if (!container) return;
+      container.innerHTML = '';
+      const activeItems = inventory.filter(i => i.marcaEliminacion !== 'SI' && i.imagen);
+      if (activeItems.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-gray-400">No hay fotos disponibles en el catálogo.</div>`;
+        return;
+      }
+      const groups = {};
+      activeItems.forEach(item => {
+        let key = 'Sin Categoría';
+        if (currentGalleryGroupBy === 'category') key = item.categoria || 'Sin Categoría';
+        else if (currentGalleryGroupBy === 'reference') key = item.skuPadre || 'Sin SKU';
+        else if (currentGalleryGroupBy === 'name') key = item.descripcion || 'Sin Nombre';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(item);
+      });
+
+      Object.keys(groups).forEach(groupKey => {
+        const items = groups[groupKey];
+        let folderHTML = `
+          <div class="bg-gray-50 border border-brandBorder rounded-xl p-4 shadow-sm">
+            <div class="flex items-center space-x-2 font-bold text-sm text-brandDark mb-3">
+              <i class="fa-solid fa-folder-open text-brandGold text-base"></i><span>Carpeta: ${groupKey}</span><span class="text-xs font-normal text-gray-500">(${items.length} fotos)</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        `;
+        items.forEach(item => {
+          const title = item.skuHijo || item.skuPadre || item.descripcion;
+          folderHTML += `
+            <div class="bg-white p-2 rounded-lg border border-gray-200 shadow-sm flex flex-col group">
+              <div class="relative h-28 w-full bg-black rounded overflow-hidden mb-1.5"><img src="${item.imagen}" alt="${title}" class="w-full h-full object-cover"></div>
+              <span class="font-mono text-[10px] font-bold text-brandDark truncate block">${title}</span>
+              <span class="text-[9px] text-gray-500 truncate block">${item.descripcion}</span>
+              <button onclick="downloadProductPhoto('${item.imagen}', '${title}.jpg')" class="mt-2 bg-brandDark hover:bg-black text-brandGold text-[10px] font-bold py-1 px-2 rounded flex items-center justify-center space-x-1 w-full"><i class="fa-solid fa-download"></i><span>Descargar</span></button>
+            </div>
+          `;
+        });
+        folderHTML += `</div></div>`;
+        container.innerHTML += folderHTML;
+      });
+    }
+
+    function downloadProductPhoto(url, fileName) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      notify(`Descargando foto ${fileName}...`);
+    }
+
+    function updatePowerBIMetrics() {
+      const activeHijos = inventory.filter(i => i.tipo === 'HIJO' && i.stockActual > 0 && i.marcaEliminacion !== 'SI');
+      const soldHijos = inventory.filter(i => i.tipo === 'HIJO' && (i.ventasRealizadas > 0 || i.tipoVentaReal !== '') && i.marcaEliminacion !== 'SI');
+
+      let capital = 0, detalProj = 0;
+      activeHijos.forEach(h => {
+        capital += (h.stockActual * h.costoUnitario);
+        detalProj += (h.stockActual * h.precioDetal);
+      });
+
+      let realProfit = 0, totalSalesQty = 0;
+      let totalAltaDays = 0, totalMediaDays = 0, totalSalidaDays = 0;
+      soldHijos.forEach(h => {
+        const soldQty = h.ventasRealizadas || (h.stockInicial - h.stockActual) || 0;
+        if (soldQty > 0) {
+          totalSalesQty += soldQty;
+          const effPrice = h.precioVentaEfectivo || h.precioDetal;
+          realProfit += soldQty * (effPrice - h.costoUnitario);
+          totalAltaDays += (h.diasEnFaseAlta || 0);
+          totalMediaDays += (h.diasEnFaseMedia || 0);
+          totalSalidaDays += (h.diasEnFaseSalida || 0);
+        }
+      });
+
+      document.getElementById('kpi-capital').innerText = `$${capital.toLocaleString('es-CO')}`;
+      document.getElementById('kpi-detal-projection').innerText = `$${detalProj.toLocaleString('es-CO')}`;
+      document.getElementById('kpi-real-profit').innerText = `$${realProfit.toLocaleString('es-CO')}`;
+      document.getElementById('kpi-sales-count').innerText = `${totalSalesQty} un`;
+
+      const avgAlta = totalSalesQty > 0 ? (totalAltaDays / totalSalesQty).toFixed(1) : '0.0';
+      const avgMedia = totalSalesQty > 0 ? (totalMediaDays / totalSalesQty).toFixed(1) : '0.0';
+      const avgSalida = totalSalesQty > 0 ? (totalSalidaDays / totalSalesQty).toFixed(1) : '0.0';
+      const avgTotal = totalSalesQty > 0 ? ((totalAltaDays + totalMediaDays + totalSalidaDays) / totalSalesQty).toFixed(1) : '0.0';
+
+      document.getElementById('avg-days-alta').innerText = `${avgAlta} Días`;
+      document.getElementById('avg-days-media').innerText = `${avgMedia} Días`;
+      document.getElementById('avg-days-salida').innerText = `${avgSalida} Días`;
+      document.getElementById('avg-days-total-sale').innerText = `${avgTotal} Días`;
+
+      const parents = inventory.filter(i => i.tipo === 'PADRE' && i.marcaEliminacion !== 'SI');
+      let altaCount = 0, altaUnits = 0, mediaCount = 0, mediaUnits = 0, salidaCount = 0, salidaUnits = 0, liqCount = 0, liqUnits = 0, congeladoCount = 0, congeladoUnits = 0, agotadoCount = 0;
+
+      parents.forEach(p => {
+        const hijos = inventory.filter(i => i.tipo === 'HIJO' && i.skuPadre === p.skuPadre && i.marcaEliminacion !== 'SI');
+        const stockTot = hijos.reduce((sum, h) => sum + h.stockActual, 0);
+        const phase = getEffectiveLifecyclePhase({ ...p, stockActual: stockTot });
+        if (stockTot === 0) agotadoCount++;
+        else if (phase.includes('Congelado')) { congeladoCount++; congeladoUnits += stockTot; }
+        else if (phase.includes('Alta')) { altaCount++; altaUnits += stockTot; }
+        else if (phase.includes('Media')) { mediaCount++; mediaUnits += stockTot; }
+        else if (phase.includes('Salida')) { salidaCount++; salidaUnits += stockTot; }
+        else { liqCount++; liqUnits += stockTot; }
+      });
+
+      document.getElementById('phase-alta-count').innerText = `${altaCount} prod`;
+      document.getElementById('phase-alta-units').innerText = `${altaUnits} un`;
+      document.getElementById('phase-media-count').innerText = `${mediaCount} prod`;
+      document.getElementById('phase-media-units').innerText = `${mediaUnits} un`;
+      document.getElementById('phase-salida-count').innerText = `${salidaCount} prod`;
+      document.getElementById('phase-salida-units').innerText = `${salidaUnits} un`;
+      document.getElementById('phase-liq-count').innerText = `${liqCount} prod`;
+      document.getElementById('phase-liq-units').innerText = `${liqUnits} un`;
+      document.getElementById('phase-congelado-count').innerText = `${congeladoCount} prod`;
+      document.getElementById('phase-congelado-units').innerText = `${congeladoUnits} un`;
+      document.getElementById('phase-agotado-count').innerText = `${agotadoCount} prod`;
+
+      const supplierTable = document.getElementById('supplier-breakdown-table');
+      const suppStats = {};
+      Object.keys(SUPPLIER_NAMES).forEach(code => { suppStats[code] = { name: SUPPLIER_NAMES[code], stock: 0, capital: 0 }; });
+      activeHijos.forEach(h => {
+        if (suppStats[h.proveedor]) {
+          suppStats[h.proveedor].stock += h.stockActual;
+          suppStats[h.proveedor].capital += (h.stockActual * h.costoUnitario);
+        }
+      });
+
+      let tableHTML = `<table class="w-full text-left text-xs border-collapse"><thead><tr class="bg-gray-100 uppercase font-bold text-gray-500 border-b"><th class="py-2 px-3">Código</th><th class="py-2 px-3">Proveedor</th><th class="py-2 px-3 text-center">Unidades</th><th class="py-2 px-3 text-right">Inversión</th></tr></thead><tbody>`;
+      Object.keys(suppStats).forEach(code => {
+        const stat = suppStats[code];
+        tableHTML += `<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3 font-bold font-mono text-brandGold">${code}</td><td class="py-2 px-3">${stat.name}</td><td class="py-2 px-3 text-center font-semibold">${stat.stock} un</td><td class="py-2 px-3 text-right font-bold">$${stat.capital.toLocaleString('es-CO')}</td></tr>`;
+      });
+      tableHTML += '</tbody></table>';
+      supplierTable.innerHTML = tableHTML;
+    }
+
+    function exportToExcel() {
+      if (typeof XLSX === 'undefined') { notify('Cargando módulo...', false); return; }
+      const excelRows = inventory.map(item => {
+        const isFrozen = (item.faseManual === 'Congelado');
+        const daysInInv = calculateDaysInInventory(item.fechaIngreso, item.fechaBaja, isFrozen, item.fechaCongelado);
+        return {
+          'ID_Registro': item.id,
+          'Tipo_Registro': item.tipo,
+          'Proveedor': item.proveedor,
+          'Categoría': item.categoria,
+          'SKU_Padre': item.skuPadre,
+          'SKU_Hijo': item.skuHijo || '',
+          'Ref_Unica_Extra': item.refUnicaHijo || '',
+          'Descripción_Producto': item.descripcion,
+          'Talla': item.talla || '',
+          'Color': item.color || '',
+          'Stock_Inicial': item.stockInicial,
+          'Stock_Actual': item.stockActual,
+          'Ventas_Realizadas': item.ventasRealizadas || 0,
+          'Costo_Unitario': item.costoUnitario,
+          'Precio_Detal': item.precioDetal,
+          'Precio_Mayorista': item.precioMayorista,
+          'Tipo_Venta_Real': item.tipoVentaReal || '',
+          'Precio_Venta_Efectivo': item.precioVentaEfectivo || 0,
+          'Fecha_Hora_Ingreso': item.fechaIngreso,
+          'Fecha_Hora_Baja': item.fechaBaja || '',
+          'Estado_Registro': item.estado,
+          'Marca_Eliminacion': item.marcaEliminacion,
+          'Dias_En_Inventario': daysInInv,
+          'Fase_Ciclo_Vida_Auto': getAutoLifecyclePhase(daysInInv, item.stockActual),
+          'Fase_Ciclo_Vida_Manual': item.faseManual || '',
+          'Accesorios_Extras': Array.isArray(item.accesorios) ? item.accesorios.join(', ') : (item.accesorios || '')
+        };
+      });
+
+      const wb = XLSX.utils.book_new();
+      const wsUnified = XLSX.utils.json_to_sheet(excelRows);
+      XLSX.utils.book_append_sheet(wb, wsUnified, "Matriz_Visual_Inventario");
+      const systemBackupData = JSON.stringify({ appVersion: '4.0', inventoryData: inventory });
+      const wsBackup = XLSX.utils.aoa_to_sheet([["SYSTEM_BACKUP_JSON"], [systemBackupData]]);
+      XLSX.utils.book_append_sheet(wb, wsBackup, "_SYSTEM_CONFIG_BACKUP");
+      XLSX.writeFile(wb, `Matriz_Inventario_DiseñosGuillermo_${new Date().toISOString().split('T')[0]}.xlsx`);
+      notify('Excel generado exitosamente.');
+    }
+
+    function importFromExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          if (workbook.SheetNames.includes("_SYSTEM_CONFIG_BACKUP")) {
+            const backupSheet = workbook.Sheets["_SYSTEM_CONFIG_BACKUP"];
+            const jsonCell = backupSheet['A2'] ? backupSheet['A2'].v : null;
+            if (jsonCell) {
+              const parsedBackup = JSON.parse(jsonCell);
+              if (parsedBackup.inventoryData && Array.isArray(parsedBackup.inventoryData)) {
+                inventory = parsedBackup.inventoryData;
+                saveInventoryToStorage();
+                renderCatalog();
+                updatePowerBIMetrics();
+                notify('¡Estado e inventario restaurados desde el respaldo Excel!');
+                event.target.value = '';
+                return;
+              }
+            }
+          }
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rows = XLSX.utils.sheet_to_json(worksheet);
+          if (rows.length === 0) return;
+          inventory = rows.map((r, idx) => ({
+            id: r['ID_Registro'] || (Date.now() + idx),
+            tipo: r['Tipo_Registro'] || (r['SKU_Hijo'] ? 'HIJO' : 'PADRE'),
+            proveedor: r['Proveedor'] || 'DG',
+            categoria: r['Categoría'] || 'Calzado',
+            skuPadre: r['SKU_Padre'] || `DG-MOD-${idx}`,
+            skuHijo: r['SKU_Hijo'] || '',
+            refUnicaHijo: r['Ref_Unica_Extra'] || '',
+            descripcion: r['Descripción_Producto'] || 'Importado',
+            talla: r['Talla'] || '',
+            color: r['Color'] || '',
+            stockInicial: parseInt(r['Stock_Inicial']) || 0,
+            stockActual: parseInt(r['Stock_Actual']) || 0,
+            ventasRealizadas: parseInt(r['Ventas_Realizadas']) || 0,
+            costoUnitario: parseFloat(r['Costo_Unitario']) || 0,
+            precioDetal: parseFloat(r['Precio_Detal']) || 0,
+            precioMayorista: parseFloat(r['Precio_Mayorista']) || 0,
+            tipoVentaReal: r['Tipo_Venta_Real'] || '',
+            precioVentaEfectivo: parseFloat(r['Precio_Venta_Efectivo']) || 0,
+            fechaIngreso: r['Fecha_Hora_Ingreso'] || new Date().toISOString().replace('T', ' ').substring(0, 19),
+            fechaBaja: r['Fecha_Hora_Baja'] || '',
+            estado: r['Estado_Registro'] || 'ACTIVO',
+            marcaEliminacion: r['Marca_Eliminacion'] || 'NO',
+            faseManual: r['Fase_Ciclo_Vida_Manual'] || '',
+            accesorios: r['Accesorios_Extras'] ? r['Accesorios_Extras'].split(', ') : [],
+            imagen: ''
+          }));
+          saveInventoryToStorage();
+          renderCatalog();
+          updatePowerBIMetrics();
+          notify(`¡Se han importado ${inventory.length} registros!`);
+        } catch (err) {
+          notify('No se pudo leer el archivo Excel.', false);
+        } finally { event.target.value = ''; }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function addExtraItem() {
+      const input = document.getElementById('inputExtraText');
+      const val = input.value.trim();
+      if (val) {
+        currentExtrasList.push(val);
+        input.value = '';
+        renderExtrasTags();
+      }
+    }
+
+    function removeExtraItem(index) {
+      currentExtrasList.splice(index, 1);
+      renderExtrasTags();
+    }
+
+    function renderExtrasTags() {
+      const container = document.getElementById('extrasTagsContainer');
+      if (!container) return;
+      if (currentExtrasList.length === 0) {
+        container.innerHTML = `<span class="text-[11px] text-gray-400 italic font-normal py-0.5 px-1">Escribe un accesorio y presiona Agregar.</span>`;
+        return;
+      }
+      container.innerHTML = currentExtrasList.map((extra, idx) => `
+        <span class="bg-brandDark text-white px-2 py-1 rounded text-xs flex items-center space-x-1.5 shadow-sm">
+          <span>${extra}</span><button type="button" onclick="removeExtraItem(${idx})" class="text-brandGold hover:text-white font-bold text-xs ml-1">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function openNewRecordModal() {
+      currentExtrasList = [];
+      renderExtrasTags();
+      document.getElementById('newRecordModal').classList.remove('hidden');
+      resetPhotoState();
+      generateSKUPadre();
+      renderVariantRowsInitial();
+    }
+
+    function closeNewRecordModal() {
+      stopCamera();
+      document.getElementById('newRecordModal').classList.add('hidden');
+    }
+
+    function generateSKUPadre() {
+      const supp = document.getElementById('inputSupplier').value;
+      const cat = document.getElementById('inputCategory').value.substring(0, 3).toUpperCase();
+      const desc = document.getElementById('inputDescription').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const shortDesc = desc.length > 3 ? desc.substring(0, 4) : 'MOD';
+      document.getElementById('inputSKUPadre').value = `${supp}-${cat}-${shortDesc}`;
+    }
+
+    let variantRowCounter = 0;
+    function renderVariantRowsInitial() {
+      const container = document.getElementById('variantsContainer');
+      container.innerHTML = '';
+      variantRowCounter = 0;
+      addVariantRow();
+    }
+
+    function addVariantRow() {
+      variantRowCounter++;
+      const container = document.getElementById('variantsContainer');
+      const newRow = document.createElement('div');
+      newRow.className = 'variant-row bg-gray-50 p-2.5 rounded-lg border border-gray-200 space-y-2';
+      newRow.innerHTML = `
+        <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
+          <div class="col-span-2 sm:col-span-1 flex flex-col items-center justify-center">
+            <label class="cursor-pointer relative group block w-8 h-8 sm:w-10 sm:h-10 bg-gray-200 rounded border border-gray-300 overflow-hidden shadow-sm" title="Foto individual de variante">
+              <img src="" class="variant-img-preview w-full h-full object-cover hidden" />
+              <div class="absolute inset-0 flex items-center justify-center bg-black/5 group-hover:bg-black/30 transition-colors">
+                <i class="fa-solid fa-camera text-gray-500 group-hover:text-white text-[10px] sm:text-xs"></i>
+              </div>
+              <input type="file" accept="image/*" class="hidden" onchange="handleVariantImageUpload(event, this)">
+            </label>
+          </div>
+          <div class="col-span-2 sm:col-span-2">
+            <label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Talla</label>
+            <select class="variant-size w-full p-1 border border-gray-300 rounded text-xs bg-white"><option value="35">35</option><option value="36" selected>36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="Única">Única</option></select>
+          </div>
+          <div class="col-span-3 sm:col-span-3">
+            <label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Color</label>
+            <input type="text" class="variant-color w-full p-1 border border-gray-300 rounded text-xs" value="Nude">
+          </div>
+          <div class="col-span-3 sm:col-span-3">
+            <label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Ref. Extra</label>
+            <input type="text" class="variant-ref w-full p-1 border border-gray-300 rounded text-xs uppercase font-mono" placeholder="RF-01">
+          </div>
+          <div class="col-span-1 sm:col-span-2">
+            <label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Stock</label>
+            <input type="number" class="variant-stock w-full p-1 border border-gray-300 rounded text-xs px-1 text-center" value="5" min="1">
+          </div>
+          <div class="col-span-1 sm:col-span-1 text-right pt-3">
+            <button type="button" onclick="removeVariantRow(this)" class="text-rose-600 hover:text-rose-800 text-xs p-1"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>
+      `;
+      container.appendChild(newRow);
+    }
+
+    function removeVariantRow(button) {
+      const container = document.getElementById('variantsContainer');
+      if (container.children.length > 1) button.closest('.variant-row').remove();
+      else notify('Debes conservar al menos una variante.', false);
+    }
+
+    async function handleVariantImageUpload(event, inputElement) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+          const compressed = await compressImage(e.target.result, 400, 400); 
+          const row = inputElement.closest('.variant-row') || inputElement.closest('.edit-variant-row');
+          row.dataset.imgBase64 = compressed;
+          const preview = row.querySelector('.variant-img-preview');
+          preview.src = compressed;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function saveNewRecord() {
+      const desc = document.getElementById('inputDescription').value.trim();
+      const skuPadre = document.getElementById('inputSKUPadre').value.trim().toUpperCase();
+      const cost = parseFloat(document.getElementById('inputCost').value) || 0;
+      const priceDetal = parseFloat(document.getElementById('inputPriceDetal').value) || 0;
+      const priceWholesale = parseFloat(document.getElementById('inputPriceWholesale').value) || 0;
+      const supp = document.getElementById('inputSupplier').value;
+      const cat = document.getElementById('inputCategory').value;
+
+      if (!desc || !skuPadre || cost <= 0 || priceDetal <= 0) {
+        notify('Completa Descripción, SKU, Costo y Precio Detal.', false);
+        return;
+      }
+
+      const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+      const variantRows = document.querySelectorAll('.variant-row');
+      let totalStockPadre = 0;
+      const newHijos = [];
+
+      for (let index = 0; index < variantRows.length; index++) {
+        const row = variantRows[index];
+        const size = row.querySelector('.variant-size').value;
+        const color = row.querySelector('.variant-color').value.trim() || 'Único';
+        const refUser = row.querySelector('.variant-ref').value.trim().toUpperCase();
+        const stock = parseInt(row.querySelector('.variant-stock').value) || 0;
+        const customImg = row.dataset.imgBase64;
+
+        totalStockPadre += stock;
+        const colorCons = getTwoConsonants(color);
+        const autoRef = refUser || `RF-${colorCons}-${size !== 'Única' ? size : 'UN'}`;
+        const skuHijo = `${skuPadre}-${size !== 'Única' ? size : colorCons}-${colorCons}`;
+
+        newHijos.push({
+          id: Date.now() + index + 1,
+          tipo: 'HIJO',
+          proveedor: supp,
+          categoria: cat,
+          skuPadre: skuPadre,
+          skuHijo: skuHijo,
+          refUnicaHijo: autoRef,
+          descripcion: desc,
+          talla: size,
+          color: color,
+          stockInicial: stock,
+          stockActual: stock,
+          ventasRealizadas: 0,
+          costoUnitario: cost,
+          precioDetal: priceDetal,
+          precioMayorista: priceWholesale,
+          tipoVentaReal: '',
+          precioVentaEfectivo: 0,
+          fechaIngreso: timestamp,
+          fechaBaja: '',
+          estado: 'ACTIVO',
+          marcaEliminacion: 'NO',
+          faseManual: '',
+          accesorios: [],
+          imagen: customImg || currentPhotoBase64 || ''
+        });
+      }
+
+      const newPadre = {
+        id: Date.now(),
+        tipo: 'PADRE',
+        proveedor: supp,
+        categoria: cat,
+        skuPadre: skuPadre,
+        skuHijo: '',
+        refUnicaHijo: '',
+        descripcion: desc,
+        talla: '',
+        color: '',
+        stockInicial: totalStockPadre,
+        stockActual: totalStockPadre,
+        ventasRealizadas: 0,
+        costoUnitario: cost,
+        precioDetal: priceDetal,
+        precioMayorista: priceWholesale,
+        tipoVentaReal: '',
+        precioVentaEfectivo: 0,
+        fechaIngreso: timestamp,
+        fechaBaja: '',
+        estado: 'ACTIVO',
+        marcaEliminacion: 'NO',
+        faseManual: '',
+        accesorios: [...currentExtrasList],
+        imagen: currentPhotoBase64 || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80'
+      };
+
+      inventory.push(newPadre, ...newHijos);
+      saveInventoryToStorage();
+      closeNewRecordModal();
+      renderCatalog();
+      notify(`¡Producto ${skuPadre} guardado con éxito!`);
+    }
+
+    function openEditRecordModal(padreId) {
+      const padre = inventory.find(i => i.id === padreId);
+      if (!padre) return;
+      document.getElementById('editPadreId').value = padre.id;
+      document.getElementById('editSupplier').value = padre.proveedor;
+      document.getElementById('editCategory').value = padre.categoria;
+      document.getElementById('editDescription').value = padre.descripcion;
+      document.getElementById('editSKUPadre').value = padre.skuPadre;
+      document.getElementById('editCost').value = padre.costoUnitario;
+      document.getElementById('editPriceDetal').value = padre.precioDetal;
+      document.getElementById('editPriceWholesale').value = padre.precioMayorista;
+      const hijos = inventory.filter(i => i.tipo === 'HIJO' && i.skuPadre === padre.skuPadre && i.marcaEliminacion !== 'SI');
+      renderEditVariants(hijos);
+      document.getElementById('editRecordModal').classList.remove('hidden');
+    }
+
+    function closeEditRecordModal() { document.getElementById('editRecordModal').classList.add('hidden'); }
+
+    function renderEditVariants(hijos) {
+      const container = document.getElementById('editVariantsList');
+      container.innerHTML = '';
+      hijos.forEach(hijo => {
+        const row = document.createElement('div');
+        row.className = 'edit-variant-row bg-gray-50 p-2.5 rounded-lg border border-gray-200 space-y-2';
+        row.dataset.hijoId = hijo.id;
+        if (hijo.imagen) row.dataset.imgBase64 = hijo.imagen;
+        
+        const previewClass = hijo.imagen ? '' : 'hidden';
+        const imgSrc = hijo.imagen || '';
+
+        row.innerHTML = `
+          <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
+            <div class="col-span-2 sm:col-span-1 flex flex-col items-center justify-center">
+              <label class="cursor-pointer relative group block w-8 h-8 sm:w-10 sm:h-10 bg-gray-200 rounded border border-gray-300 overflow-hidden shadow-sm" title="Cambiar foto de variante">
+                <img src="${imgSrc}" class="variant-img-preview w-full h-full object-cover ${previewClass}" />
+                <div class="absolute inset-0 flex items-center justify-center bg-black/5 group-hover:bg-black/30 transition-colors">
+                  <i class="fa-solid fa-camera text-gray-500 group-hover:text-white text-[10px] sm:text-xs"></i>
+                </div>
+                <input type="file" accept="image/*" class="hidden" onchange="handleVariantImageUpload(event, this)">
+              </label>
+            </div>
+            <div class="col-span-3 sm:col-span-3"><label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">SKU Hijo</label><input type="text" class="edit-hijo-sku w-full p-1 border border-gray-300 rounded text-[10px] sm:text-xs font-mono" value="${hijo.skuHijo}"></div>
+            <div class="col-span-3 sm:col-span-3"><label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Ref. Extra</label><input type="text" class="edit-hijo-ref w-full p-1 border border-gray-300 rounded text-[10px] sm:text-xs font-mono uppercase" value="${hijo.refUnicaHijo || ''}"></div>
+            <div class="col-span-1 sm:col-span-2"><label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Talla</label><input type="text" class="edit-hijo-size w-full p-1 border border-gray-300 rounded text-[10px] sm:text-xs text-center" value="${hijo.talla}"></div>
+            <div class="col-span-2 sm:col-span-2"><label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Color</label><input type="text" class="edit-hijo-color w-full p-1 border border-gray-300 rounded text-[10px] sm:text-xs" value="${hijo.color}"></div>
+            <div class="col-span-1 sm:col-span-1"><label class="block text-[8px] sm:text-[9px] text-gray-500 font-bold uppercase">Stock</label><input type="number" class="edit-hijo-stock w-full p-1 border border-gray-300 rounded text-[10px] sm:text-xs px-1 text-center font-bold" value="${hijo.stockActual}"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function saveEditedRecord() {
+      const padreId = parseInt(document.getElementById('editPadreId').value);
+      const padre = inventory.find(i => i.id === padreId);
+      if (!padre) return;
+
+      const newSupp = document.getElementById('editSupplier').value;
+      const newCat = document.getElementById('editCategory').value;
+      const newDesc = document.getElementById('editDescription').value.trim();
+      const newCost = parseFloat(document.getElementById('editCost').value) || 0;
+      const newDetal = parseFloat(document.getElementById('editPriceDetal').value) || 0;
+      const newWholesale = parseFloat(document.getElementById('editPriceWholesale').value) || 0;
+
+      padre.proveedor = newSupp; padre.categoria = newCat; padre.descripcion = newDesc; padre.costoUnitario = newCost; padre.precioDetal = newDetal; padre.precioMayorista = newWholesale;
+
+      const editRows = document.querySelectorAll('.edit-variant-row');
+      let updatedTotalStock = 0;
+      editRows.forEach(row => {
+        const hijoId = parseInt(row.dataset.hijoId);
+        const hijo = inventory.find(i => i.id === hijoId);
+        if (hijo) {
+          hijo.proveedor = newSupp; hijo.categoria = newCat; hijo.descripcion = newDesc; hijo.costoUnitario = newCost; hijo.precioDetal = newDetal; hijo.precioMayorista = newWholesale;
+          hijo.skuHijo = row.querySelector('.edit-hijo-sku').value.trim();
+          hijo.refUnicaHijo = row.querySelector('.edit-hijo-ref').value.trim().toUpperCase();
+          hijo.talla = row.querySelector('.edit-hijo-size').value.trim();
+          hijo.color = row.querySelector('.edit-hijo-color').value.trim();
+          const newStock = parseInt(row.querySelector('.edit-hijo-stock').value) || 0;
+          hijo.stockActual = newStock;
+          
+          const newImg = row.dataset.imgBase64;
+          if (newImg) hijo.imagen = newImg;
+
+          if (newStock > 0 && hijo.estado === 'INACTIVO') { hijo.estado = 'ACTIVO'; hijo.fechaBaja = ''; }
+          updatedTotalStock += newStock;
+        }
+      });
+
+      padre.stockActual = updatedTotalStock;
+      if (updatedTotalStock > 0) { padre.estado = 'ACTIVO'; padre.fechaBaja = ''; }
+      saveInventoryToStorage();
+      closeEditRecordModal();
+      renderCatalog();
+      notify('¡Actualizado con éxito!');
+    }
+
+    function openSaleModal(hijoId) {
+      const hijo = inventory.find(i => i.id === hijoId);
+      if (!hijo) return;
+      selectedHijoForSale = hijo;
+      document.getElementById('saleModalSKUHijo').innerText = hijo.skuHijo;
+      document.getElementById('saleModalRefUnica').innerText = hijo.refUnicaHijo ? `Ref: ${hijo.refUnicaHijo}` : '';
+      document.getElementById('saleModalTitle').innerText = `${hijo.descripcion} - Talla ${hijo.talla} (${hijo.color})`;
+      document.getElementById('saleModalCurrentStock').innerText = hijo.stockActual;
+      document.getElementById('saleModalUnitCost').innerText = `$${hijo.costoUnitario.toLocaleString('es-CO')}`;
+      const padre = inventory.find(i => i.tipo === 'PADRE' && i.skuPadre === hijo.skuPadre);
+      document.getElementById('saleModalHijoImg').src = hijo.imagen || (padre ? padre.imagen : '') || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=200&q=80';
+      document.getElementById('saleTypeSelect').value = 'DETAL';
+      document.getElementById('saleQuantityInput').value = 1;
+      document.getElementById('salePriceEffectiveInput').value = hijo.precioDetal;
+      calculateSaleProfit();
+      document.getElementById('saleModal').classList.remove('hidden');
+    }
+
+    function closeSaleModal() { document.getElementById('saleModal').classList.add('hidden'); selectedHijoForSale = null; }
+
+    function updateSaleModalPrice() {
+      if (!selectedHijoForSale) return;
+      const type = document.getElementById('saleTypeSelect').value;
+      const priceInput = document.getElementById('salePriceEffectiveInput');
+      if (type === 'DETAL') priceInput.value = selectedHijoForSale.precioDetal;
+      else if (type === 'MAYORISTA') priceInput.value = selectedHijoForSale.precioMayorista;
+      calculateSaleProfit();
+    }
+
+    function calculateSaleProfit() {
+      if (!selectedHijoForSale) return;
+      const qty = parseInt(document.getElementById('saleQuantityInput').value) || 1;
+      const effectivePrice = parseFloat(document.getElementById('salePriceEffectiveInput').value) || 0;
+      const totalProfit = (effectivePrice - selectedHijoForSale.costoUnitario) * qty;
+      document.getElementById('saleProfitCalculated').innerText = `$${totalProfit.toLocaleString('es-CO')} COP`;
+    }
+
+    function confirmSaleProcess() {
+      if (!selectedHijoForSale) return;
+      const qty = parseInt(document.getElementById('saleQuantityInput').value) || 1;
+      const effectivePrice = parseFloat(document.getElementById('salePriceEffectiveInput').value) || 0;
+      const saleType = document.getElementById('saleTypeSelect').value;
+      if (qty > selectedHijoForSale.stockActual) { notify('La cantidad supera el stock.', false); return; }
+
+      const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+      selectedHijoForSale.stockActual -= qty;
+      selectedHijoForSale.ventasRealizadas = (selectedHijoForSale.ventasRealizadas || 0) + qty;
+      selectedHijoForSale.tipoVentaReal = saleType;
+      selectedHijoForSale.precioVentaEfectivo = effectivePrice;
+
+      if (selectedHijoForSale.stockActual === 0) { selectedHijoForSale.estado = 'INACTIVO'; selectedHijoForSale.fechaBaja = timestamp; }
+      const padre = inventory.find(i => i.tipo === 'PADRE' && i.skuPadre === selectedHijoForSale.skuPadre);
+      if (padre) {
+        padre.stockActual -= qty;
+        padre.ventasRealizadas = (padre.ventasRealizadas || 0) + qty;
+        if (padre.stockActual <= 0) { padre.stockActual = 0; padre.estado = 'INACTIVO'; padre.fechaBaja = timestamp; }
+      }
+      saveInventoryToStorage();
+      closeSaleModal();
+      renderCatalog();
+      notify('¡Venta registrada con éxito!');
+    }
+
+    function openLossModal(hijoId) {
+      const hijo = inventory.find(i => i.id === hijoId);
+      if (!hijo) return;
+      selectedHijoForLoss = hijo;
+      document.getElementById('lossModalSKUHijo').innerText = hijo.skuHijo;
+      document.getElementById('lossModalTitle').innerText = `${hijo.descripcion} - Talla ${hijo.talla} (${hijo.color})`;
+      document.getElementById('lossModalCurrentStock').innerText = hijo.stockActual;
+      const padre = inventory.find(i => i.tipo === 'PADRE' && i.skuPadre === hijo.skuPadre);
+      document.getElementById('lossModalHijoImg').src = hijo.imagen || (padre ? padre.imagen : '') || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=200&q=80';
+      document.getElementById('lossQuantityInput').value = 1;
+      document.getElementById('lossModal').classList.remove('hidden');
+    }
+
+    function closeLossModal() { document.getElementById('lossModal').classList.add('hidden'); selectedHijoForLoss = null; }
+
+    function confirmLossProcess() {
+      if (!selectedHijoForLoss) return;
+      const qty = parseInt(document.getElementById('lossQuantityInput').value) || 1;
+      const reason = document.getElementById('lossReasonSelect').value;
+      if (qty > selectedHijoForLoss.stockActual) { notify('Supera el stock actual.', false); return; }
+
+      const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+      selectedHijoForLoss.stockActual -= qty;
+      if (selectedHijoForLoss.stockActual === 0) { selectedHijoForLoss.estado = 'INACTIVO'; selectedHijoForLoss.fechaBaja = timestamp; }
+      const padre = inventory.find(i => i.tipo === 'PADRE' && i.skuPadre === selectedHijoForLoss.skuPadre);
+      if (padre) {
+        padre.stockActual -= qty;
+        if (padre.stockActual <= 0) { padre.stockActual = 0; padre.estado = 'INACTIVO'; padre.fechaBaja = timestamp; }
+      }
+      saveInventoryToStorage();
+      closeLossModal();
+      renderCatalog();
+      notify(`Salida registrada por: ${reason}`);
+    }
+
+    function resetMetricsHistory() {
+      if (confirm('¿Reiniciar métricas de ventas acumuladas?')) {
+        inventory.forEach(item => {
+          item.ventasRealizadas = 0; item.precioVentaEfectivo = 0; item.tipoVentaReal = '';
+          item.diasEnFaseAlta = 0; item.diasEnFaseMedia = 0; item.diasEnFaseSalida = 0;
+        });
+        saveInventoryToStorage();
+        updatePowerBIMetrics();
+        notify('Métricas reiniciadas.');
+      }
+    }
+
+    function markForPermanentDelete(padreId) {
+      if (confirm('¿Eliminar permanentemente este producto?')) {
+        const padre = inventory.find(i => i.id === padreId);
+        if (padre) {
+          padre.marcaEliminacion = 'SI';
+          inventory.filter(i => i.skuPadre === padre.skuPadre).forEach(h => h.marcaEliminacion = 'SI');
+          saveInventoryToStorage();
+          renderCatalog();
+          notify('Producto eliminado.');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
