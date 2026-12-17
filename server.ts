@@ -222,6 +222,7 @@ function getGeminiClient(): GoogleGenAI | null {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '10mb' }));
 
   // ==========================================================
@@ -1001,6 +1002,11 @@ async function startServer() {
     }
   });
 
+  // Catch unmatched /api/* endpoints with JSON instead of SPA HTML
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'Ruta API no encontrada.' });
+  });
+
   // ==========================================================
   // VITE MIDDLEWARE (DEV) OR STATIC ASSETS (PROD)
   // ==========================================================
@@ -1008,13 +1014,20 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    const publicDir = path.resolve(process.cwd(), 'public');
     app.use(express.static(distDir));
+    if (fs.existsSync(publicDir)) {
+      app.use(express.static(publicDir));
+    }
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
     });

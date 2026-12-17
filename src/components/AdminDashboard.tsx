@@ -62,6 +62,7 @@ import {
   updateSuggestionStatus,
 } from '../utils/api';
 import { BrandMark } from './BrandMark';
+import { CrestSeal, FiligreeDivider } from './CrestOrnaments';
 import {
   EditProductModal,
   LossModal,
@@ -471,9 +472,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 aria-label={`Fase manual para ${padre.skuPadre}`}
                 value={padre.faseManual}
                 onChange={async (e) => {
-                  const res = await updateAdminPhase(token, padre.id, e.target.value);
-                  setInventory(res.inventory);
-                  notify(`Fase actualizada para ${padre.skuPadre}.`);
+                  try {
+                    const res = await updateAdminPhase(token, padre.id, e.target.value);
+                    setInventory(res.inventory);
+                    notify(`Fase actualizada para ${padre.skuPadre}.`);
+                  } catch (err) {
+                    notify(
+                      err instanceof Error ? err.message : 'No se pudo actualizar la fase.',
+                      true
+                    );
+                  }
                 }}
                 className="text-xs px-2 py-1 rounded border border-[#E8DCCF] bg-white"
               >
@@ -558,10 +566,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={async () => {
-                  const res = await deleteAdminProduct(token, padre.id);
-                  setInventory(res.inventory);
-                  onInventoryMutated();
-                  notify(`Producto ${padre.skuPadre} archivado.`);
+                  try {
+                    const res = await deleteAdminProduct(token, padre.id);
+                    setInventory(res.inventory);
+                    onInventoryMutated();
+                    notify(`Producto ${padre.skuPadre} archivado.`);
+                  } catch (err) {
+                    notify(
+                      err instanceof Error ? err.message : 'No se pudo archivar el producto.',
+                      true
+                    );
+                  }
                 }}
                 className="text-rose-700 hover:underline"
               >
@@ -1035,7 +1050,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="space-y-6">
+                <div className="rounded-xl bg-[#FAF7F2] border border-[#C8A96B]/45 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <CrestSeal size="md" />
+                    <div>
+                      <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#9C6B43]">
+                        100% Calidad · Catálogo Oficial
+                      </p>
+                      <h2 className="font-display text-xl font-semibold text-[#111111]">
+                        Diseños Guillermo — Calzado y Marroquinería
+                      </h2>
+                      <p className="text-xs text-[#111111]/65">
+                        Av. 15 Oe. #8-46, Cali · WhatsApp +57 311 7621172
+                      </p>
+                    </div>
+                  </div>
+                  <div className="w-full sm:w-44">
+                    <FiligreeDivider label="DG" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {inventory
                   .filter(
                     (i) =>
@@ -1091,6 +1127,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     );
                   })}
+                </div>
               </div>
             )}
           </section>
@@ -1111,9 +1148,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={async () => {
-                  const res = await resetAdminMetrics(token);
-                  setInventory(res.inventory);
-                  notify('Métricas de ventas acumuladas reiniciadas.');
+                  try {
+                    const res = await resetAdminMetrics(token);
+                    setInventory(res.inventory);
+                    notify('Métricas de ventas acumuladas reiniciadas.');
+                  } catch (err) {
+                    notify(
+                      err instanceof Error ? err.message : 'No se pudieron reiniciar las métricas.',
+                      true
+                    );
+                  }
                 }}
                 className="px-3.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold"
               >
@@ -1418,12 +1462,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         aria-label={`Estado de sugerencia de ${sug.nombre}`}
                         value={sug.estado}
                         onChange={async (e) => {
-                          const next = e.target.value as SuggestionStatus;
-                          const res = await updateSuggestionStatus(token, sug.id, next);
-                          setSuggestions((prev) =>
-                            prev.map((item) => (item.id === sug.id ? res.suggestion : item))
-                          );
-                          notify('Estado de sugerencia actualizado.');
+                          try {
+                            const next = e.target.value as SuggestionStatus;
+                            const res = await updateSuggestionStatus(token, sug.id, next);
+                            setSuggestions((prev) =>
+                              prev.map((item) => (item.id === sug.id ? res.suggestion : item))
+                            );
+                            notify('Estado de sugerencia actualizado.');
+                          } catch (err) {
+                            notify(
+                              err instanceof Error
+                                ? err.message
+                                : 'No se pudo actualizar la sugerencia.',
+                              true
+                            );
+                          }
                         }}
                         className="px-2.5 py-1 rounded border border-[#E8DCCF] bg-[#FAF7F2] text-xs font-medium"
                       >

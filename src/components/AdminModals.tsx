@@ -730,9 +730,11 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({
     }>
   >([]);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!padre) return;
+    setError(null);
     setForm({
       proveedor: padre.proveedor,
       categoria: padre.categoria,
@@ -759,10 +761,13 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setSaving(true);
     try {
       await onSave(padre.id, form, childForms);
       onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudieron guardar los cambios.');
     } finally {
       setSaving(false);
     }
@@ -952,6 +957,12 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({
             ))}
           </div>
 
+          {error && (
+            <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
+
           <div className="flex justify-end gap-3 pt-3 border-t border-[#E8DCCF]">
             <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-[#111111]/70">
               Cancelar
@@ -989,9 +1000,11 @@ export const SaleModal: React.FC<SaleModalProps> = ({ hijo, onClose, onConfirm }
   const [quantity, setQuantity] = useState(1);
   const [effectivePrice, setEffectivePrice] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!hijo) return;
+    setError(null);
     setSaleType('DETAL');
     setQuantity(1);
     setEffectivePrice(hijo.precioDetal);
@@ -1009,6 +1022,7 @@ export const SaleModal: React.FC<SaleModalProps> = ({ hijo, onClose, onConfirm }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setSaving(true);
     try {
       await onConfirm({
@@ -1018,6 +1032,8 @@ export const SaleModal: React.FC<SaleModalProps> = ({ hijo, onClose, onConfirm }
         saleType,
       });
       onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo registrar la venta.');
     } finally {
       setSaving(false);
     }
@@ -1096,6 +1112,12 @@ export const SaleModal: React.FC<SaleModalProps> = ({ hijo, onClose, onConfirm }
             <span className="font-bold text-emerald-800 tabular-nums">{formatCOP(profit)}</span>
           </div>
 
+          {error && (
+            <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
+
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-[#111111]/70 font-semibold">
               Cancelar
@@ -1127,8 +1149,10 @@ export const LossModal: React.FC<LossModalProps> = ({ hijo, onClose, onConfirm }
   const [reason, setReason] = useState('Daño / Defecto de fábrica');
   const [quantity, setQuantity] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setError(null);
     setQuantity(1);
     setReason('Daño / Defecto de fábrica');
   }, [hijo]);
@@ -1137,10 +1161,13 @@ export const LossModal: React.FC<LossModalProps> = ({ hijo, onClose, onConfirm }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setSaving(true);
     try {
       await onConfirm({ hijoId: hijo.id, quantity, reason });
       onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo procesar la salida.');
     } finally {
       setSaving(false);
     }
@@ -1194,6 +1221,12 @@ export const LossModal: React.FC<LossModalProps> = ({ hijo, onClose, onConfirm }
               className="w-full px-3 py-2 border border-[#E8DCCF] rounded-lg tabular-nums"
             />
           </div>
+
+          {error && (
+            <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-[#111111]/70 font-semibold">

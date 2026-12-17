@@ -1,4 +1,5 @@
 import React from 'react';
+import { OFFICIAL_LOGO_URL } from './CrestOrnaments';
 
 interface BrandMarkProps {
   onInvisibleAdminTrigger?: () => void;
@@ -13,27 +14,22 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
 }) => {
   return (
     <div className="relative inline-flex items-center gap-2 sm:gap-3 shrink-0 select-none">
-      {/* Circular Gold DG Monogram Emblem */}
+      {/* Official Circular Gold DG Crest Emblem */}
       <div
-        className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-transform duration-200 ${
+        className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden flex items-center justify-center border bg-[#F5EFE7] transition-transform duration-200 hover:scale-[1.03] shrink-0 ${
           dark
-            ? 'border-[#C8A96B]/70 bg-[#111111] text-[#C8A96B]'
-            : 'border-[#C8A96B] bg-[#FAF7F2] text-[#111111]'
+            ? 'border-[#C8A96B]/85 ring-1 ring-[#C8A96B]/30'
+            : 'border-[#C8A96B]/85 shadow-xs'
         }`}
       >
-        <span
-          aria-hidden="true"
-          className="font-display text-sm sm:text-base font-semibold tracking-tight leading-none"
-        >
-          DG
-        </span>
-        {/* Subtle inner decorative ring from Brand Manual */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[3px] rounded-full border border-[#C8A96B]/40"
+        <img
+          src={OFFICIAL_LOGO_URL}
+          alt="Emblema oficial Diseños Guillermo — 100% Calidad"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-[50%_53%] scale-[1.15] pointer-events-none"
         />
 
-        {/* Invisible Admin Access Trigger embedded directly inside the DG emblem */}
+        {/* Invisible Admin Access Trigger embedded directly inside the official DG emblem */}
         {onInvisibleAdminTrigger && (
           <button
             type="button"

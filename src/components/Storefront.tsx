@@ -17,6 +17,7 @@ import type { CartItem, ShopifyConfig, StorefrontProduct, StorefrontVariant } fr
 import { formatCOP, STORE_INFO } from '../utils/inventoryLogic';
 import { submitCustomQuote, submitSuggestion, trackMovement } from '../utils/api';
 import { BrandMark } from './BrandMark';
+import { AtelierIconMotif, CrestSeal, FiligreeDivider } from './CrestOrnaments';
 import { ProductDetailModal } from './ProductDetailModal';
 import { ShoppingBagDrawer } from './ShoppingBagDrawer';
 
@@ -27,6 +28,7 @@ interface StorefrontProps {
   products: StorefrontProduct[];
   shopify: ShopifyConfig;
   loading: boolean;
+  catalogError?: string | null;
   cart: CartItem[];
   onAddToCart: (product: StorefrontProduct, variant: StorefrontVariant, quantity: number) => void;
   onUpdateCartQty: (variantId: number, qty: number) => void;
@@ -81,12 +83,38 @@ const FAQ_ITEMS = [
     q: '¿Qué métodos de pago aceptan?',
     a: 'Aceptamos transferencias bancarias, Nequi, Daviplata, pago contra entrega en Cali y pagos electrónicos cuando compres mediante nuestro enlace oficial de Shopify.',
   },
+  {
+    q: '¿Cómo debo cuidar mis piezas de cuero Diseños Guillermo?',
+    a: 'Limpia el cuero con un paño seco y suave, evita exposición prolongada al sol o humedad directa y aplica crema hidratante neutra cada 2 meses. En nuestro taller también realizamos mantenimiento preventivo.',
+  },
+];
+
+const CLIENT_REVIEWS = [
+  {
+    quote:
+      'Mandé a confeccionar mis zapatos Oxford y las costuras son impecables. Se siente la calidad artesanal desde el primer uso.',
+    author: 'Carlos Andrés M.',
+    detail: 'Comuna 1 · Cali',
+  },
+  {
+    quote:
+      'Compré el bolso Tote Atelier Coñac y la cartera bicolor; el cuero tiene un acabado suave y los herrajes dorados lucen elegantes.',
+    author: 'Laura Valentina R.',
+    detail: 'San Antonio · Cali',
+  },
+  {
+    quote:
+      'Restauraron unos botines que daba por perdidos y quedaron como nuevos. Atención cercana, cumplida y con garantía real.',
+    author: 'Felipe Orozco',
+    detail: 'Cliente habitual del taller',
+  },
 ];
 
 export const Storefront: React.FC<StorefrontProps> = ({
   products,
   shopify,
   loading,
+  catalogError,
   cart,
   onAddToCart,
   onUpdateCartQty,
@@ -370,12 +398,15 @@ export const Storefront: React.FC<StorefrontProps> = ({
                 </button>
               </div>
 
-              <div className="pt-4 border-t border-[#E8DCCF] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#111111]/65">
-                <span>Av. 15 Oe. #8-46, Cali</span>
-                <span aria-hidden="true" className="hidden sm:inline">·</span>
-                <span>Cuero seleccionado</span>
-                <span aria-hidden="true" className="hidden sm:inline">·</span>
-                <span>Catálogo sincronizado</span>
+              <div className="pt-2 space-y-3">
+                <FiligreeDivider label="100% Calidad" />
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#111111]/65">
+                  <span>Av. 15 Oe. #8-46, Cali</span>
+                  <span aria-hidden="true" className="hidden sm:inline">·</span>
+                  <span>Cuero seleccionado</span>
+                  <span aria-hidden="true" className="hidden sm:inline">·</span>
+                  <span>Catálogo sincronizado</span>
+                </div>
               </div>
             </div>
 
@@ -487,6 +518,21 @@ export const Storefront: React.FC<StorefrontProps> = ({
                   </div>
                 ))}
               </div>
+            ) : catalogError && products.length === 0 ? (
+              <div className="rounded-xl border border-[#C8A96B]/50 bg-[#F5EFE7] p-12 text-center space-y-3">
+                <CrestSeal size="md" decorative className="mx-auto" />
+                <h3 className="font-display text-xl text-[#111111]">
+                  No pudimos cargar el catálogo en este momento
+                </h3>
+                <p className="text-sm text-[#111111]/65 max-w-md mx-auto">{catalogError}</p>
+                <button
+                  type="button"
+                  onClick={onRefreshCatalog}
+                  className="mt-2 px-5 py-2.5 rounded-lg bg-[#111111] text-[#FAF7F2] text-xs font-semibold hover:bg-[#2a241f]"
+                >
+                  Reintentar carga
+                </button>
+              </div>
             ) : filteredProducts.length === 0 ? (
               <div className="rounded-xl border border-[#E8DCCF] bg-[#F5EFE7] p-12 text-center space-y-3">
                 <h3 className="font-display text-xl text-[#111111]">
@@ -533,9 +579,9 @@ export const Storefront: React.FC<StorefrontProps> = ({
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center text-[#9C6B43]">
-                            <span className="font-display text-2xl text-[#111111]">DG</span>
-                            <span className="text-xs mt-1">{product.categoria}</span>
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#9C6B43]">
+                            <CrestSeal size="md" decorative />
+                            <span className="text-xs">{product.categoria}</span>
                           </div>
                         )}
                       </button>
@@ -644,6 +690,66 @@ export const Storefront: React.FC<StorefrontProps> = ({
                 <span className="text-xs text-[#111111]/60">
                   Respuesta rápida el mismo día hábil
                 </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Official Emblem & "100% Calidad" Craftsmanship Showcase */}
+          <div className="mt-14 sm:mt-20 rounded-2xl bg-[#FAF7F2] border border-[#C8A96B]/45 p-7 sm:p-10">
+            <FiligreeDivider label="Sello Oficial · 100% Calidad" className="mb-8" />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              <div className="lg:col-span-4 flex flex-col items-center text-center gap-4">
+                <CrestSeal size="lg" className="shadow-sm" />
+                <div className="space-y-1">
+                  <p className="font-display text-lg font-semibold text-[#111111]">
+                    Emblema Diseños Guillermo
+                  </p>
+                  <p className="text-xs text-[#9C6B43] tracking-wide">
+                    Calzado · Bolsos · Marroquinería fina
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-6 lg:border-l lg:border-[#E8DCCF] lg:pl-10">
+                <div className="space-y-2.5">
+                  <div className="w-11 h-11 rounded-full border border-[#C8A96B]/55 bg-[#F5EFE7] flex items-center justify-center">
+                    <AtelierIconMotif type="handbag" className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-display text-base font-semibold text-[#111111]">
+                    Marroquinería en cuero
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#111111]/70 leading-relaxed">
+                    Bolsos estructurados, maletines, correas y billeteras con herrajes dorados y
+                    costuras de precisión.
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="w-11 h-11 rounded-full border border-[#C8A96B]/55 bg-[#F5EFE7] flex items-center justify-center">
+                    <AtelierIconMotif type="heel" className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-display text-base font-semibold text-[#111111]">
+                    Oficio zapatero
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#111111]/70 leading-relaxed">
+                    Siluetas estilizadas y calzado a medida confeccionado y restaurado en nuestro
+                    taller de Cali.
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="w-11 h-11 rounded-full border border-[#C8A96B]/55 bg-[#F5EFE7] flex items-center justify-center">
+                    <AtelierIconMotif type="crest" className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-display text-base font-semibold text-[#111111]">
+                    Garantía 100% Calidad
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#111111]/70 leading-relaxed">
+                    Cada par y accesorio pasa por revisión manual de acabados antes de salir de
+                    nuestra boutique.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -793,6 +899,29 @@ export const Storefront: React.FC<StorefrontProps> = ({
                   </details>
                 ))}
               </div>
+
+              {/* Quiet Client Testimonials */}
+              <div className="pt-4 space-y-4">
+                <FiligreeDivider label="Experiencias en Cali" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  {CLIENT_REVIEWS.map((rev) => (
+                    <figure
+                      key={rev.author}
+                      className="rounded-xl bg-white border border-[#E8DCCF] p-4 flex flex-col justify-between gap-3"
+                    >
+                      <blockquote className="text-xs text-[#111111]/75 leading-relaxed">
+                        “{rev.quote}”
+                      </blockquote>
+                      <figcaption className="pt-2 border-t border-[#F5EFE7]">
+                        <span className="block text-xs font-semibold text-[#111111]">
+                          {rev.author}
+                        </span>
+                        <span className="block text-[11px] text-[#9C6B43]">{rev.detail}</span>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -908,11 +1037,12 @@ export const Storefront: React.FC<StorefrontProps> = ({
       <footer className="border-t border-[#E8DCCF] bg-[#F5EFE7] py-10">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#111111]/65">
           <div className="flex items-center gap-3">
+            <CrestSeal size="xs" decorative />
             <span className="font-display text-sm font-semibold text-[#111111]">
               Diseños Guillermo
             </span>
             <span aria-hidden="true">·</span>
-            <span>Elegancia artesanal en cuero · Cali, Colombia</span>
+            <span>Sello 100% Calidad · Cali, Colombia</span>
           </div>
           <p>© {new Date().getFullYear()} Diseños Guillermo. Todos los derechos reservados.</p>
         </div>

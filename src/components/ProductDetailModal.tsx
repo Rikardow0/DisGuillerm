@@ -3,6 +3,7 @@ import { Check, ShoppingBag, X } from 'lucide-react';
 import type { StorefrontProduct, StorefrontVariant } from '../types';
 import { formatCOP, STORE_INFO } from '../utils/inventoryLogic';
 import { trackMovement } from '../utils/api';
+import { CrestSeal } from './CrestOrnaments';
 
 interface ProductDetailModalProps {
   product: StorefrontProduct | null;
@@ -94,9 +95,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center text-[#9C6B43]">
-              <span className="font-display text-3xl text-[#111111]">DG</span>
-              <span className="text-xs mt-2">{product.descripcion}</span>
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 p-8 text-center text-[#9C6B43]">
+              <CrestSeal size="md" decorative />
+              <span className="text-xs">{product.descripcion}</span>
             </div>
           )}
         </div>
@@ -142,9 +143,35 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             {/* Variant Selector */}
             <div>
-              <p className="text-xs font-semibold text-[#111111]/70 mb-2.5">
-                Seleccionar talla y color
-              </p>
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <p className="text-xs font-semibold text-[#111111]/70">
+                  Seleccionar talla y color
+                </p>
+                <details className="relative group">
+                  <summary className="list-none cursor-pointer text-[11px] font-medium text-[#9C6B43] hover:text-[#111111] underline underline-offset-4">
+                    Guía de tallas (cm)
+                  </summary>
+                  <div className="mt-2 rounded-lg border border-[#E8DCCF] bg-white p-3 text-[11px] text-[#111111]/75 space-y-1 shadow-xs">
+                    {product.categoria === 'Calzado' ? (
+                      <>
+                        <p className="font-semibold text-[#111111]">Calzado Colombia (horma estándar):</p>
+                        <p>36: 23.0 cm · 37: 23.8 cm · 38: 24.5 cm</p>
+                        <p>39: 25.2 cm · 40: 26.0 cm · 41: 26.8 cm</p>
+                      </>
+                    ) : product.categoria === 'Correa' || product.categoria === 'Billetera' ? (
+                      <>
+                        <p className="font-semibold text-[#111111]">Correas (talla de pantalón):</p>
+                        <p>32: 95 cm · 34: 100 cm · 36: 105 cm (entalle gratuito en taller)</p>
+                      </>
+                    ) : (
+                      <p>
+                        Pieza artesanal de proporción boutique. Escríbenos por WhatsApp para
+                        medidas exactas en centímetros o personalización.
+                      </p>
+                    )}
+                  </div>
+                </details>
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 {product.variants.map((variant) => {
                   const isActive = variant.id === selectedVariant.id;
@@ -245,6 +272,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             >
               Consultar por WhatsApp con un asesor
             </a>
+
+            <div className="pt-2 border-t border-[#E8DCCF]/80 flex items-center justify-center gap-2 text-[11px] text-[#111111]/65">
+              <CrestSeal size="xs" decorative />
+              <span>Sello 100% Calidad · Diseños Guillermo, Cali</span>
+            </div>
           </div>
         </div>
       </div>

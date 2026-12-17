@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ExternalLink, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ExternalLink, Trash2, X } from 'lucide-react';
 import type { CartItem, ShopifyConfig } from '../types';
 import { formatCOP, STORE_INFO } from '../utils/inventoryLogic';
 import { submitStorefrontCheckout, trackMovement } from '../utils/api';
+import { CrestSeal, FiligreeDivider } from './CrestOrnaments';
 
 interface ShoppingBagDrawerProps {
   isOpen: boolean;
@@ -158,8 +159,9 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {confirmation ? (
-            <div className="bg-white border border-[#E8DCCF] rounded-xl p-6 text-center space-y-4">
-              <CheckCircle2 className="w-10 h-10 text-[#9C6B43] mx-auto" />
+            <div className="bg-white border border-[#C8A96B]/55 rounded-xl p-6 text-center space-y-4">
+              <CrestSeal size="md" className="mx-auto" />
+              <FiligreeDivider label="100% Calidad" />
               <div>
                 <p className="text-xs text-[#9C6B43] font-semibold">Pedido confirmado</p>
                 <h3 className="font-display text-2xl text-[#111111] mt-1">
@@ -189,11 +191,12 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
               </button>
             </div>
           ) : items.length === 0 ? (
-            <div className="py-16 text-center space-y-3">
-              <ShoppingBag className="w-9 h-9 text-[#C8A96B] mx-auto" />
+            <div className="py-16 text-center space-y-3.5">
+              <CrestSeal size="md" decorative className="mx-auto" />
               <h3 className="font-display text-lg text-[#111111]">Tu bolsa está vacía</h3>
               <p className="text-sm text-[#111111]/65 max-w-xs mx-auto">
-                Explora nuestra colección artesanal de calzado, bolsos y marroquinería hecha en Cali.
+                Explora nuestra colección artesanal de calzado, bolsos y marroquinería 100% Calidad
+                hecha en Cali.
               </p>
             </div>
           ) : (

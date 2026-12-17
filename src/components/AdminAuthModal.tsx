@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { KeyRound, Lock, ShieldCheck, X } from 'lucide-react';
+import { KeyRound, X } from 'lucide-react';
 import type { AdminAuthStatus } from '../types';
 import { fetchAdminAuthStatus, loginAdmin, setupAdminPassword } from '../utils/api';
+import { CrestSeal } from './CrestOrnaments';
 
 interface AdminAuthModalProps {
   isOpen: boolean;
@@ -76,9 +77,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
       <div className="w-full max-w-md rounded-2xl bg-[#FAF7F2] border border-[#E8DCCF] shadow-2xl overflow-hidden animate-subtle-reveal">
         <div className="bg-[#111111] text-[#FAF7F2] px-6 py-5 flex items-center justify-between border-b border-[#C8A96B]/30">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full border border-[#C8A96B]/60 flex items-center justify-center text-[#C8A96B]">
-              {isFirstRunSetup ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-            </div>
+            <CrestSeal size="sm" dark decorative />
             <div>
               <h2 id="admin-auth-title" className="font-display text-lg font-semibold leading-tight">
                 {isFirstRunSetup ? 'Configurar Modo Administrador' : 'Modo Administrador DG'}

@@ -16,11 +16,23 @@ export default function App() {
     checkoutMode: 'whatsapp_y_reserva',
   });
   const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as CartItem[]) : [];
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (item): item is CartItem =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof item.variantId === 'number' &&
+          Number.isFinite(item.precioUnitario) &&
+          Number.isFinite(item.quantity) &&
+          item.quantity > 0
+      );
     } catch {
       return [];
     }
@@ -32,12 +44,14 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const loadCatalog = useCallback(async () => {
+    setCatalogError(null);
     try {
       const data = await fetchPublicCatalog();
-      setProducts(data.products);
-      setShopify(data.shopify);
+      setProducts(Array.isArray(data.products) ? data.products : []);
+      if (data.shopify) setShopify(data.shopify);
     } catch (err) {
       console.error('Error loading public catalog:', err);
+      setCatalogError('No pudimos sincronizar el catálogo en este momento.');
     } finally {
       setLoadingCatalog(false);
     }
@@ -179,6 +193,7 @@ export default function App() {
         products={products}
         shopify={shopify}
         loading={loadingCatalog}
+        catalogError={catalogError}
         cart={cart}
         onAddToCart={handleAddToCart}
         onUpdateCartQty={handleUpdateCartQty}
