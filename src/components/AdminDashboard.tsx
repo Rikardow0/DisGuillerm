@@ -43,6 +43,7 @@ import {
   getEffectiveLifecyclePhase,
   SUPPLIER_NAMES,
 } from '../utils/inventoryLogic';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import {
   createAdminProduct,
   deleteAdminProduct,
@@ -348,7 +349,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             marcaEliminacion: r['Marca_Eliminacion'] === 'SI' ? 'SI' : 'NO',
             faseManual: String(r['Fase_Ciclo_Vida_Manual'] || ''),
             accesorios: r['Accesorios_Extras'] ? String(r['Accesorios_Extras']).split(', ') : [],
-            imagen: '/src/assets/images/prod_bolso_cognac_1797521362648.jpg',
+            imagen: resolveAssetUrl('/src/assets/images/prod_bolso_cognac_1797521362648.jpg'),
           }));
         }
 

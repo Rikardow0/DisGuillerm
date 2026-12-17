@@ -8,6 +8,7 @@ import {
   generateSkuPadre,
   SUPPLIER_NAMES,
 } from '../utils/inventoryLogic';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 function compressImage(base64Str: string, maxWidth = 480, maxHeight = 480, quality = 0.72): Promise<string> {
   return new Promise((resolve) => {
@@ -177,7 +178,7 @@ export const NewProductModal: React.FC<NewProductModalProps> = ({ isOpen, onClos
     }
 
     const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
-    const fallbackImg = '/src/assets/images/prod_bolso_cognac_1797521362648.jpg';
+    const fallbackImg = resolveAssetUrl('/src/assets/images/prod_bolso_cognac_1797521362648.jpg');
     const baseId = Date.now();
     let totalStock = 0;
 

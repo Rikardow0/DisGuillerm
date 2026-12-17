@@ -1,6 +1,7 @@
 import React from 'react';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
-export const OFFICIAL_LOGO_URL = '/assets/aistudio/image_6b9bb1b4.png';
+export const OFFICIAL_LOGO_URL = resolveAssetUrl('/assets/aistudio/image_6b9bb1b4.png');
 
 interface CrestSealProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';

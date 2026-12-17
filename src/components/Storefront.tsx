@@ -16,13 +16,14 @@ import {
 import type { CartItem, ShopifyConfig, StorefrontProduct, StorefrontVariant } from '../types';
 import { formatCOP, STORE_INFO } from '../utils/inventoryLogic';
 import { submitCustomQuote, submitSuggestion, trackMovement } from '../utils/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { BrandMark } from './BrandMark';
 import { AtelierIconMotif, CrestSeal, FiligreeDivider } from './CrestOrnaments';
 import { ProductDetailModal } from './ProductDetailModal';
 import { ShoppingBagDrawer } from './ShoppingBagDrawer';
 
-const HERO_IMAGE = '/src/assets/images/hero_leather_atelier_1797521363647.jpg';
-const ATELIER_IMAGE = '/src/assets/images/atelier_craftsmanship_1797521364857.jpg';
+const HERO_IMAGE = resolveAssetUrl('/src/assets/images/hero_leather_atelier_1797521363647.jpg');
+const ATELIER_IMAGE = resolveAssetUrl('/src/assets/images/atelier_craftsmanship_1797521364857.jpg');
 
 interface StorefrontProps {
   products: StorefrontProduct[];
