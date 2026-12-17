@@ -9,13 +9,25 @@ export function resolveAssetUrl(assetPath: string, baseOverride?: string): strin
     return assetPath;
   }
 
+  const cleanPath = assetPath.replace(/^\.?\//, '').replace(/^\/+/, '');
+
+  if (
+    !baseOverride &&
+    typeof window !== 'undefined' &&
+    (window as { __DG_RAW_BRANCH__?: boolean }).__DG_RAW_BRANCH__
+  ) {
+    if (cleanPath.startsWith('assets/')) {
+      return `./public/${cleanPath}`;
+    }
+    return `./${cleanPath}`;
+  }
+
   const base =
     baseOverride ??
     (typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
       ? import.meta.env.BASE_URL
       : '/');
 
-  const cleanPath = assetPath.replace(/^\.?\//, '').replace(/^\/+/, '');
   if (base === './' || base === '.') {
     return `./${cleanPath}`;
   }

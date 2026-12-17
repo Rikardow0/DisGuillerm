@@ -28,5 +28,32 @@
   <body class="bg-[#F5EFE7] text-[#111111] antialiased selection:bg-[#C8A96B]/30 selection:text-[#111111]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (function () {
+        var entry = document.querySelector('script[src="/src/main.tsx"]');
+        if (!entry) return;
+        function bootStaticFallback() {
+          if (window.__DG_BOOTED__ || window.__DG_FALLBACK_STARTED__) return;
+          window.__DG_FALLBACK_STARTED__ = true;
+          window.__DG_RAW_BRANCH__ = true;
+          var icon = document.querySelector('link[rel="icon"]');
+          if (icon) icon.setAttribute('href', './public/assets/aistudio/image_6b9bb1b4.png');
+          var css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = './gh-bundle/app.css';
+          document.head.appendChild(css);
+          var js = document.createElement('script');
+          js.type = 'module';
+          js.src = './gh-bundle/app.js';
+          document.body.appendChild(js);
+        }
+        entry.addEventListener('error', bootStaticFallback);
+        window.setTimeout(function () {
+          if (!window.__DG_BOOTED__ && !document.getElementById('root')?.hasChildNodes()) {
+            bootStaticFallback();
+          }
+        }, 1200);
+      })();
+    </script>
   </body>
 </html>

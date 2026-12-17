@@ -8,9 +8,10 @@ const rootDir = import.meta.dirname;
 
 export default defineConfig(() => {
   const isGitHubPages = process.env.GITHUB_PAGES === 'true';
+  const isGhBundle = process.env.GH_BUNDLE === 'true';
 
   return {
-    base: isGitHubPages ? './' : '/',
+    base: isGitHubPages || isGhBundle ? './' : '/',
     plugins: [
       react(),
       tailwindcss(),
@@ -21,7 +22,7 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
+          if (error || isGhBundle) {
             return;
           }
           const distDir = path.resolve(rootDir, 'dist');
@@ -40,6 +41,32 @@ export default defineConfig(() => {
         },
       },
     ],
+    ...(isGhBundle
+      ? {
+          build: {
+            outDir: 'gh-bundle',
+            emptyOutDir: true,
+            copyPublicDir: false,
+            cssCodeSplit: false,
+            rollupOptions: {
+              input: path.resolve(rootDir, 'src/main.tsx'),
+              output: {
+                entryFileNames: 'app.js',
+                chunkFileNames: 'chunk-[name].js',
+                assetFileNames: (assetInfo: { names?: string[]; name?: string }) => {
+                  if (
+                    assetInfo.names?.some((n: string) => n.endsWith('.css')) ||
+                    assetInfo.name?.endsWith('.css')
+                  ) {
+                    return 'app.css';
+                  }
+                  return '[name][extname]';
+                },
+              },
+            },
+          },
+        }
+      : {}),
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {

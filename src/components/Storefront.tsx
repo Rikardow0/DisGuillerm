@@ -18,7 +18,7 @@ import { formatCOP, STORE_INFO } from '../utils/inventoryLogic';
 import { submitCustomQuote, submitSuggestion, trackMovement } from '../utils/api';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import { BrandMark } from './BrandMark';
-import { AtelierIconMotif, CrestSeal, FiligreeDivider } from './CrestOrnaments';
+import { CrestSeal, FiligreeDivider } from './CrestOrnaments';
 import { ProductDetailModal } from './ProductDetailModal';
 import { ShoppingBagDrawer } from './ShoppingBagDrawer';
 
@@ -39,76 +39,44 @@ interface StorefrontProps {
   onInvisibleAdminTrigger: () => void;
 }
 
-const SERVICES_LIST = [
+const SERVICES = [
   {
     num: '01.',
     title: 'Calzado a medida',
-    desc: 'Hormado artesanal en cuero genuino adaptado a tu pisada, talla exacta y acabado preferido.',
+    desc: 'Hormado artesanal en cuero genuino adaptado a tu pisada, talla y acabado.',
   },
   {
     num: '02.',
-    title: 'Reparación y restauración',
-    desc: 'Cambio de suelas, tapetas, costuras reforzadas, teñido y nutrición profunda de cuero.',
+    title: 'Marroquinería personalizada',
+    desc: 'Bolsos, maletines, billeteras, correas y gorras con herrajes dorados y grabado DG.',
   },
   {
     num: '03.',
-    title: 'Marroquinería personalizada',
-    desc: 'Bolsos, maletines, correas y billeteras con selección de herrajes y grabado discreto.',
-  },
-  {
-    num: '04.',
-    title: 'Ajustes de precisión',
-    desc: 'Entalle de correas, ajuste de horma y refuerzos en cierres o cargaderas sin perder la estética original.',
-  },
-  {
-    num: '05.',
-    title: 'Asesoría en tienda y virtual',
-    desc: 'Te acompañamos a elegir combinaciones duraderas para uso diario, ejecutivo o eventos especiales.',
+    title: 'Restauración de cuero',
+    desc: 'Hidratación, cambio de suela y renovación de piezas en nuestro taller de Cali.',
   },
 ];
 
-const FAQ_ITEMS = [
+const FAQS = [
   {
-    q: '¿Cuánto tarda un diseño personalizado o calzado a medida?',
-    a: 'Dependiendo del modelo y el tipo de cuero seleccionado, el tiempo de confección artesanal en nuestro taller de Cali es de 5 a 10 días hábiles.',
+    q: '¿Cómo realizo un pedido o compro en línea?',
+    a: 'Elige tu talla y color en el catálogo, agrégalo a tu bolsa y confirma tu reserva directa o por WhatsApp. Si la tienda Shopify está vinculada, también puedes finalizar el pago directamente allí.',
   },
   {
-    q: '¿Realizan envíos dentro de Cali y al resto de Colombia?',
-    a: 'Sí. En Cali ofrecemos entrega rápida a domicilio o retiro sin costo en nuestra tienda de la Av. 15 Oe. #8-46 (Comuna 1). A otras ciudades despachamos por transportadora asegurada.',
+    q: '¿Hacen envíos en Cali y a toda Colombia?',
+    a: 'Sí. Entregamos el mismo día en Cali (o recogida en Av. 15 Oe. #8-46, Comuna 1) y despachamos a nivel nacional en 2 a 4 días hábiles.',
   },
   {
-    q: '¿Cómo puedo solicitar una reparación de calzado o bolso?',
-    a: 'Puedes traernos la pieza directamente al taller o enviarnos una foto por WhatsApp al +57 311 7621172 para darte un diagnóstico y cotización inmediata.',
-  },
-  {
-    q: '¿Qué métodos de pago aceptan?',
-    a: 'Aceptamos transferencias bancarias, Nequi, Daviplata, pago contra entrega en Cali y pagos electrónicos cuando compres mediante nuestro enlace oficial de Shopify.',
-  },
-  {
-    q: '¿Cómo debo cuidar mis piezas de cuero Diseños Guillermo?',
-    a: 'Limpia el cuero con un paño seco y suave, evita exposición prolongada al sol o humedad directa y aplica crema hidratante neutra cada 2 meses. En nuestro taller también realizamos mantenimiento preventivo.',
+    q: '¿Cómo cuido mis piezas de cuero Diseños Guillermo?',
+    a: 'Limpia con un paño de algodón seco después de usar, evita exposición prolongada al agua y aplica crema hidratante neutra para cuero cada 2 meses.',
   },
 ];
 
-const CLIENT_REVIEWS = [
-  {
-    quote:
-      'Mandé a confeccionar mis zapatos Oxford y las costuras son impecables. Se siente la calidad artesanal desde el primer uso.',
-    author: 'Carlos Andrés M.',
-    detail: 'Comuna 1 · Cali',
-  },
-  {
-    quote:
-      'Compré el bolso Tote Atelier Coñac y la cartera bicolor; el cuero tiene un acabado suave y los herrajes dorados lucen elegantes.',
-    author: 'Laura Valentina R.',
-    detail: 'San Antonio · Cali',
-  },
-  {
-    quote:
-      'Restauraron unos botines que daba por perdidos y quedaron como nuevos. Atención cercana, cumplida y con garantía real.',
-    author: 'Felipe Orozco',
-    detail: 'Cliente habitual del taller',
-  },
+const SUGGESTION_TOPICS = [
+  'Experiencia web',
+  'Nuevos modelos y tallas',
+  'Atención en taller',
+  'Envíos y pagos',
 ];
 
 export const Storefront: React.FC<StorefrontProps> = ({
@@ -125,83 +93,66 @@ export const Storefront: React.FC<StorefrontProps> = ({
   onInvisibleAdminTrigger,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<'featured' | 'price_asc' | 'price_desc'>('featured');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'featured' | 'price_asc' | 'price_desc'>('featured');
   const [selectedProduct, setSelectedProduct] = useState<StorefrontProduct | null>(null);
   const [bagOpen, setBagOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  // Custom quote modal state
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
-  const [quoteForm, setQuoteForm] = useState({
-    nombre: '',
-    telefono: '',
-    correo: '',
-    servicio: 'Calzado a medida',
-    detalle: '',
-  });
-  const [quoteStatus, setQuoteStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [quoteError, setQuoteError] = useState('');
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   // Suggestion box state
-  const [sugForm, setSugForm] = useState({
-    nombre: '',
-    contacto: '',
-    tema: 'Catálogo y productos',
-    calificacion: 5,
-    mensaje: '',
-  });
+  const [sugNombre, setSugNombre] = useState('');
+  const [sugContacto, setSugContacto] = useState('');
+  const [sugTema, setSugTema] = useState(SUGGESTION_TOPICS[0]);
+  const [sugRating, setSugRating] = useState(5);
+  const [sugMensaje, setSugMensaje] = useState('');
   const [sugStatus, setSugStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [sugError, setSugError] = useState('');
+  const [sugFeedback, setSugFeedback] = useState('');
 
-  const availableCategories = useMemo(() => {
-    const cats = new Set<string>();
-    products.forEach((p) => cats.add(p.categoria));
-    return ['Todos', ...Array.from(cats)];
+  // Custom quote modal state
+  const [quoteNombre, setQuoteNombre] = useState('');
+  const [quoteTelefono, setQuoteTelefono] = useState('');
+  const [quoteCorreo, setQuoteCorreo] = useState('');
+  const [quoteServicio, setQuoteServicio] = useState(SERVICES[0].title);
+  const [quoteDetalle, setQuoteDetalle] = useState('');
+  const [quoteStatus, setQuoteStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [quoteFeedback, setQuoteFeedback] = useState('');
+
+  const totalBagItems = useMemo(() => cart.reduce((sum, i) => sum + i.quantity, 0), [cart]);
+
+  const categories = useMemo(() => {
+    const found = new Set<string>();
+    products.forEach((p) => found.add(p.categoria));
+    return ['Todos', ...Array.from(found)];
   }, [products]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = products.filter((p) => {
-      const catMatch = selectedCategory === 'Todos' || p.categoria === selectedCategory;
-      const textMatch =
-        !q ||
+      if (selectedCategory !== 'Todos' && p.categoria !== selectedCategory) return false;
+      if (!q) return true;
+      return (
         p.descripcion.toLowerCase().includes(q) ||
         p.categoria.toLowerCase().includes(q) ||
-        p.skuPadre.toLowerCase().includes(q) ||
-        p.variants.some(
-          (v) => v.color.toLowerCase().includes(q) || v.talla.toLowerCase().includes(q)
-        );
-      return catMatch && textMatch;
+        (p.material && p.material.toLowerCase().includes(q)) ||
+        p.variants.some((v) => v.color.toLowerCase().includes(q)) ||
+        p.variants.some((v) => v.talla.toLowerCase().includes(q))
+      );
     });
 
-    if (sortOrder === 'price_asc') {
-      return [...list].sort((a, b) => a.precioDetal - b.precioDetal);
-    }
-    if (sortOrder === 'price_desc') {
-      return [...list].sort((a, b) => b.precioDetal - a.precioDetal);
-    }
+    if (sortBy === 'price_asc') return [...list].sort((a, b) => a.precioDetal - b.precioDetal);
+    if (sortBy === 'price_desc') return [...list].sort((a, b) => b.precioDetal - a.precioDetal);
     return list;
-  }, [products, selectedCategory, searchQuery, sortOrder]);
+  }, [products, selectedCategory, searchQuery, sortBy]);
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-  const handleCategoryChange = (cat: string) => {
+  const handleSelectCategory = (cat: string) => {
     setSelectedCategory(cat);
     trackMovement({
       type: 'category_filter',
-      label: `Categoría ${cat}`,
+      label: `Categoría: ${cat}`,
       category: cat,
     });
-  };
-
-  const handleSearchCommit = (term: string) => {
-    if (term.trim().length >= 3) {
-      trackMovement({
-        type: 'search',
-        label: term.trim(),
-      });
-    }
   };
 
   const handleOpenProduct = (product: StorefrontProduct) => {
@@ -217,171 +168,172 @@ export const Storefront: React.FC<StorefrontProps> = ({
 
   const handleSuggestionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSugError('');
-    if (sugForm.mensaje.trim().length < 5) {
-      setSugError('Cuéntanos brevemente tu idea o sugerencia (mínimo 5 caracteres).');
+    if (sugMensaje.trim().length < 5) {
+      setSugStatus('error');
+      setSugFeedback('Escribe un mensaje de al menos 5 caracteres.');
       return;
     }
-
     setSugStatus('sending');
+    setSugFeedback('');
     try {
-      await submitSuggestion(sugForm);
-      setSugStatus('sent');
-      setSugForm({
-        nombre: '',
-        contacto: '',
-        tema: 'Catálogo y productos',
-        calificacion: 5,
-        mensaje: '',
+      await submitSuggestion({
+        nombre: sugNombre.trim(),
+        contacto: sugContacto.trim(),
+        tema: sugTema,
+        calificacion: sugRating,
+        mensaje: sugMensaje.trim(),
       });
+      setSugStatus('sent');
+      setSugFeedback('Gracias por tu sugerencia. Ya quedó registrada en nuestro buzón.');
+      setSugNombre('');
+      setSugContacto('');
+      setSugMensaje('');
+      setSugRating(5);
     } catch (err) {
       setSugStatus('error');
-      setSugError(err instanceof Error ? err.message : 'No pudimos guardar tu sugerencia.');
+      setSugFeedback(err instanceof Error ? err.message : 'No se pudo enviar la sugerencia.');
     }
   };
 
   const handleQuoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setQuoteError('');
-    if (!quoteForm.nombre.trim() || quoteForm.detalle.trim().length < 5) {
-      setQuoteError('Por favor ingresa tu nombre y los detalles de lo que necesitas.');
+    if (!quoteNombre.trim() || quoteDetalle.trim().length < 5) {
+      setQuoteStatus('error');
+      setQuoteFeedback('Completa tu nombre y cuéntanos qué pieza deseas cotizar.');
       return;
     }
-
     setQuoteStatus('sending');
+    setQuoteFeedback('');
     try {
-      await submitCustomQuote(quoteForm);
-      setQuoteStatus('sent');
-      setQuoteForm({
-        nombre: '',
-        telefono: '',
-        correo: '',
-        servicio: 'Calzado a medida',
-        detalle: '',
+      await submitCustomQuote({
+        nombre: quoteNombre.trim(),
+        telefono: quoteTelefono.trim(),
+        correo: quoteCorreo.trim(),
+        servicio: quoteServicio,
+        detalle: quoteDetalle.trim(),
       });
+      setQuoteStatus('sent');
+      setQuoteFeedback('Recibimos tu solicitud. Te contactaremos muy pronto desde nuestro taller en Cali.');
+      setQuoteNombre('');
+      setQuoteTelefono('');
+      setQuoteCorreo('');
+      setQuoteDetalle('');
     } catch (err) {
       setQuoteStatus('error');
-      setQuoteError(err instanceof Error ? err.message : 'No se pudo enviar tu solicitud.');
+      setQuoteFeedback(err instanceof Error ? err.message : 'No pudimos enviar tu solicitud.');
     }
   };
 
+  const markImageBroken = (key: string) => {
+    setBrokenImages((prev) => ({ ...prev, [key]: true }));
+  };
+
   return (
-    <div id="inicio" className="min-h-screen bg-[#F5EFE7] text-[#111111]">
-      {/* Strict 3-Zone Top Bar */}
-      <header className="sticky top-0 z-40 bg-[#F5EFE7]/95 backdrop-blur-md border-b border-[#E8DCCF]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 md:gap-8">
-          {/* Zone 1: Brand Wordmark with Invisible Admin Button on DG Emblem */}
+    <div id="inicio" className="min-h-screen bg-[#F5EFE7] text-[#111111] flex flex-col">
+      {/* Strict 3-Zone Top Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-[#F5EFE7]/95 backdrop-blur-sm border-b border-[#E8DCCF]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 md:gap-8">
           <BrandMark onInvisibleAdminTrigger={onInvisibleAdminTrigger} />
 
-          {/* Zone 2: 5 Clean Single-Line Nav Links */}
           <nav
             aria-label="Navegación principal"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#111111]/75"
+            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#4A3F35]"
           >
             <a
               href="#coleccion"
-              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0 underline-offset-8 hover:underline decoration-[#C8A96B]"
+              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0"
             >
               Colección
             </a>
             <a
               href="#taller"
-              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0 underline-offset-8 hover:underline decoration-[#C8A96B]"
+              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0"
             >
               Taller
             </a>
             <a
-              href="#servicios"
-              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0 underline-offset-8 hover:underline decoration-[#C8A96B]"
-            >
-              Servicios
-            </a>
-            <a
               href="#sugerencias"
-              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0 underline-offset-8 hover:underline decoration-[#C8A96B]"
+              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0"
             >
               Sugerencias
             </a>
             <a
               href="#ubicacion"
-              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0 underline-offset-8 hover:underline decoration-[#C8A96B]"
+              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0"
             >
               Ubicación
             </a>
           </nav>
 
-          {/* Zone 3: 1 Primary Action (Shopping Bag) + Mobile Menu Button */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setBagOpen(true)}
-              aria-label={`Abrir bolsa de compra con ${cartCount} productos`}
-              className="px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0"
+              aria-label={`Abrir bolsa de compra con ${totalBagItems} productos`}
+              className="px-3 sm:px-4 py-2 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0"
             >
               <ShoppingBag className="w-4 h-4 text-[#C8A96B]" />
               <span>Bolsa</span>
-              <span className="tabular-nums text-[#C8A96B]">({cartCount})</span>
+              <span className="font-mono text-xs text-[#E8DCCF] tabular-nums">({totalBagItems})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Abrir menú de navegación"
-              aria-expanded={mobileMenuOpen}
-              className="md:hidden w-9 h-9 rounded-lg border border-[#E8DCCF] flex items-center justify-center text-[#111111] shrink-0"
+              aria-label="Abrir menú"
+              className="md:hidden p-2 rounded-lg border border-[#E8DCCF] text-[#111111] hover:bg-[#E8DCCF]/50 transition-colors"
             >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav Dropdown */}
         {mobileMenuOpen && (
           <nav
             aria-label="Menú móvil"
-            className="md:hidden border-t border-[#E8DCCF] bg-[#FAF7F2] px-5 py-4 flex flex-col gap-3 text-sm font-medium"
+            className="md:hidden border-t border-[#E8DCCF] bg-[#FAF7F2] px-4 py-3 flex flex-col gap-2 text-sm font-medium text-[#111111]"
           >
-            {[
-              ['#coleccion', 'Colección'],
-              ['#taller', 'Taller'],
-              ['#servicios', 'Servicios'],
-              ['#sugerencias', 'Sugerencias'],
-              ['#ubicacion', 'Ubicación'],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 text-[#111111] border-b border-[#E8DCCF]/60 last:border-b-0"
-              >
-                {label}
-              </a>
-            ))}
+            <a href="#coleccion" onClick={() => setMobileMenuOpen(false)} className="py-2">
+              Colección
+            </a>
+            <a href="#taller" onClick={() => setMobileMenuOpen(false)} className="py-2">
+              Taller y Servicios
+            </a>
+            <a href="#sugerencias" onClick={() => setMobileMenuOpen(false)} className="py-2">
+              Buzón de Sugerencias
+            </a>
+            <a href="#ubicacion" onClick={() => setMobileMenuOpen(false)} className="py-2">
+              Ubicación en Cali
+            </a>
           </nav>
         )}
       </header>
 
-      <main>
-        {/* 1. EDITORIAL HERO SECTION */}
-        <section className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-24">
+      <main className="flex-1">
+        {/* SECTION 1: Editorial Split Hero */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 sm:pt-12 sm:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-            <div className="lg:col-span-5 flex flex-col justify-center space-y-6 animate-subtle-reveal">
-              <p className="text-xs font-medium tracking-wide text-[#9C6B43]">
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <p className="text-xs font-medium text-[#9C6B43] tracking-wide mb-3">
                 Marroquinería y Zapatería · Comuna 1, Cali
               </p>
 
-              <h1 className="font-display text-[clamp(2.1rem,3.4vw,3.15rem)] leading-[1.12] font-semibold text-[#111111]">
-                Elegancia artesanal con acabado que perdura.
+              <h1
+                className="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.08] tracking-tight text-[#111111] max-w-xl"
+                style={{ textWrap: 'balance' }}
+              >
+                Elegancia artesanal hecha para perdurar.
               </h1>
 
-              <p className="text-base text-[#111111]/75 leading-relaxed max-w-md">
-                {STORE_INFO.welcomeCopy}
+              <p className="mt-5 text-base text-[#4A3F35] leading-relaxed max-w-lg">
+                Calzado, bolsos, maletines, carteras, billeteras, correas y gorras elaboradas en
+                cuero seleccionado. Disponibilidad actualizada directamente desde nuestro taller.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href="#coleccion"
-                  className="px-6 py-3.5 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-sm font-semibold transition-all duration-150 inline-flex items-center gap-2 whitespace-nowrap"
+                  className="px-6 py-3 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <span>Explorar colección</span>
                   <ArrowRight className="w-4 h-4 text-[#C8A96B]" />
@@ -391,82 +343,80 @@ export const Storefront: React.FC<StorefrontProps> = ({
                   type="button"
                   onClick={() => {
                     setQuoteStatus('idle');
+                    setQuoteFeedback('');
                     setQuoteModalOpen(true);
                   }}
-                  className="px-5 py-3.5 rounded-lg border border-[#C8A96B] text-[#111111] hover:bg-[#E8DCCF]/70 text-sm font-semibold transition-colors whitespace-nowrap"
+                  className="px-6 py-3 rounded-lg border border-[#C8A96B] bg-[#FAF7F2] hover:bg-[#E8DCCF]/50 text-[#111111] text-sm font-semibold transition-colors whitespace-nowrap"
                 >
-                  Solicitar diseño a medida
+                  Encargo a medida
                 </button>
               </div>
 
-              <div className="pt-2 space-y-3">
-                <FiligreeDivider label="100% Calidad" />
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#111111]/65">
-                  <span>Av. 15 Oe. #8-46, Cali</span>
-                  <span aria-hidden="true" className="hidden sm:inline">·</span>
-                  <span>Cuero seleccionado</span>
-                  <span aria-hidden="true" className="hidden sm:inline">·</span>
-                  <span>Catálogo sincronizado</span>
-                </div>
+              <div className="mt-10 pt-6 border-t border-[#E8DCCF] flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6B5B4B]">
+                <span>Av. 15 Oe. #8-46, Cali</span>
+                <span aria-hidden="true" className="text-[#C8A96B]">·</span>
+                <span>100% Calidad artesanal</span>
+                <span aria-hidden="true" className="text-[#C8A96B]">·</span>
+                <span>Envíos a toda Colombia</span>
               </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="relative h-full min-h-[300px] sm:min-h-[420px] rounded-2xl overflow-hidden bg-[#E8DCCF] shadow-sm">
-                <img
-                  src={HERO_IMAGE}
-                  alt="Colección artesanal de bolsos, calzado, correas y billeteras de cuero Diseños Guillermo"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full lg:h-full object-cover transition-transform duration-500 hover:scale-[1.02]"
-                />
+            <div className="lg:col-span-6">
+              <div className="relative h-full min-h-[300px] sm:min-h-[420px] rounded-2xl overflow-hidden border border-[#E8DCCF] bg-[#E8DCCF]/40">
+                {!brokenImages.hero ? (
+                  <img
+                    src={HERO_IMAGE}
+                    alt="Colección de cuero artesanal Diseños Guillermo en Cali"
+                    referrerPolicy="no-referrer"
+                    onError={() => markImageBroken('hero')}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
+                    <CrestSeal size="lg" />
+                    <p className="mt-4 font-display text-xl text-[#111111]">Diseños Guillermo</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2. DYNAMIC CATALOG (FED DIRECTLY BY ADMIN INVENTORY) */}
-        <section
-          id="coleccion"
-          className="border-t border-[#E8DCCF] bg-[#FAF7F2] py-16 sm:py-24"
-        >
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="space-y-2 max-w-xl">
-                <p className="text-xs font-medium text-[#9C6B43]">Catálogo actualizado en vivo</p>
+        {/* SECTION 2: Simplified Product Catalog */}
+        <section id="coleccion" className="bg-[#FAF7F2] border-y border-[#E8DCCF] py-14 sm:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs font-medium text-[#9C6B43] mb-1.5">Catálogo disponible</p>
                 <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111]">
-                  Colección disponible en taller
+                  Colección de taller
                 </h2>
-                <p className="text-sm text-[#111111]/70">
-                  Cada referencia muestra disponibilidad real por talla y color directamente desde
-                  nuestro inventario.
-                </p>
               </div>
 
-              {/* Search & Sort Controls */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
                 <div className="relative flex-1 sm:w-64">
-                  <Search className="w-4 h-4 text-[#9C6B43] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#8C7B6B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
-                    aria-label="Buscar calzado, bolsos, color o referencia"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onBlur={(e) => handleSearchCommit(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSearchCommit(searchQuery);
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSearchQuery(val);
+                      if (val.trim().length >= 3) {
+                        trackMovement({ type: 'search', label: val.trim() });
+                      }
                     }}
                     placeholder="Buscar pieza, color o talla..."
-                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-white text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:border-[#9C6B43]"
+                    aria-label="Buscar en el catálogo"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#F5EFE7] text-sm text-[#111111] placeholder:text-[#8C7B6B] focus:outline-none focus:border-[#9C6B43]"
                   />
                 </div>
 
                 <select
-                  aria-label="Ordenar productos"
-                  value={sortOrder}
-                  onChange={(e) =>
-                    setSortOrder(e.target.value as 'featured' | 'price_asc' | 'price_desc')
-                  }
-                  className="px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-white text-[#111111] focus:outline-none focus:border-[#9C6B43]"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  aria-label="Ordenar catálogo"
+                  className="px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#F5EFE7] text-sm text-[#111111] focus:outline-none focus:border-[#9C6B43]"
                 >
                   <option value="featured">Destacados</option>
                   <option value="price_asc">Menor precio</option>
@@ -475,73 +425,71 @@ export const Storefront: React.FC<StorefrontProps> = ({
               </div>
             </div>
 
-            {/* Interactive Category Filter Tabs */}
+            {/* Clean interactive category filter bar */}
             <div
               role="tablist"
-              aria-label="Filtrar colección por categoría"
-              className="flex items-center gap-2 overflow-x-auto pb-1"
+              aria-label="Filtrar por categoría"
+              className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-8"
             >
-              {availableCategories.map((category) => {
-                const isActive = selectedCategory === category;
+              {categories.map((cat) => {
+                const active = selectedCategory === cat;
                 return (
                   <button
-                    key={category}
+                    key={cat}
                     type="button"
                     role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleCategoryChange(category)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 ${
-                      isActive
+                    aria-selected={active}
+                    onClick={() => handleSelectCategory(cat)}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      active
                         ? 'bg-[#111111] text-[#FAF7F2]'
-                        : 'bg-[#F5EFE7] text-[#111111]/75 hover:text-[#111111] hover:bg-[#E8DCCF]'
+                        : 'bg-[#F5EFE7] text-[#4A3F35] hover:bg-[#E8DCCF] hover:text-[#111111]'
                     }`}
                   >
-                    {category}
+                    {cat}
                   </button>
                 );
               })}
             </div>
 
-            {/* Product Grid */}
+            {/* Catalog states */}
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-                {[1, 2, 3].map((idx) => (
+                {[1, 2, 3, 4, 5, 6].map((n) => (
                   <div
-                    key={idx}
-                    className="rounded-xl bg-[#F5EFE7] border border-[#E8DCCF] overflow-hidden animate-pulse"
+                    key={n}
+                    className="rounded-xl border border-[#E8DCCF] bg-[#F5EFE7] overflow-hidden animate-pulse"
                   >
-                    <div className="aspect-[4/3] bg-[#E8DCCF]" />
+                    <div className="aspect-[4/3] bg-[#E8DCCF]/70" />
                     <div className="p-5 space-y-3">
-                      <div className="h-3 w-20 bg-[#E8DCCF] rounded" />
+                      <div className="h-3 w-24 bg-[#E8DCCF] rounded" />
                       <div className="h-5 w-3/4 bg-[#E8DCCF] rounded" />
-                      <div className="h-4 w-1/3 bg-[#E8DCCF] rounded" />
+                      <div className="h-4 w-28 bg-[#E8DCCF] rounded" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : catalogError && products.length === 0 ? (
-              <div className="rounded-xl border border-[#C8A96B]/50 bg-[#F5EFE7] p-12 text-center space-y-3">
-                <CrestSeal size="md" decorative className="mx-auto" />
-                <h3 className="font-display text-xl text-[#111111]">
-                  No pudimos cargar el catálogo en este momento
-                </h3>
-                <p className="text-sm text-[#111111]/65 max-w-md mx-auto">{catalogError}</p>
+              <div className="rounded-xl border border-[#E8DCCF] bg-[#F5EFE7] p-10 text-center max-w-lg mx-auto">
+                <p className="font-display text-xl text-[#111111]">{catalogError}</p>
+                <p className="text-sm text-[#6B5B4B] mt-2">
+                  Vuelve a intentarlo para sincronizar el inventario disponible.
+                </p>
                 <button
                   type="button"
                   onClick={onRefreshCatalog}
-                  className="mt-2 px-5 py-2.5 rounded-lg bg-[#111111] text-[#FAF7F2] text-xs font-semibold hover:bg-[#2a241f]"
+                  className="mt-5 px-5 py-2.5 rounded-lg bg-[#111111] text-[#FAF7F2] text-sm font-semibold hover:bg-[#2a241f] transition-colors"
                 >
                   Reintentar carga
                 </button>
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="rounded-xl border border-[#E8DCCF] bg-[#F5EFE7] p-12 text-center space-y-3">
-                <h3 className="font-display text-xl text-[#111111]">
+              <div className="rounded-xl border border-[#E8DCCF] bg-[#F5EFE7] p-10 text-center max-w-lg mx-auto">
+                <p className="font-display text-xl text-[#111111]">
                   No encontramos piezas con ese filtro
-                </h3>
-                <p className="text-sm text-[#111111]/65 max-w-md mx-auto">
-                  Prueba con otra categoría o escríbenos para diseñar una pieza personalizada en
-                  nuestro taller de Cali.
+                </p>
+                <p className="text-sm text-[#6B5B4B] mt-2">
+                  Prueba otra categoría o escríbenos para fabricarlo a tu medida.
                 </p>
                 <button
                   type="button"
@@ -549,75 +497,79 @@ export const Storefront: React.FC<StorefrontProps> = ({
                     setSelectedCategory('Todos');
                     setSearchQuery('');
                   }}
-                  className="mt-2 px-5 py-2.5 rounded-lg bg-[#111111] text-[#FAF7F2] text-xs font-semibold hover:bg-[#2a241f]"
+                  className="mt-5 px-5 py-2.5 rounded-lg bg-[#111111] text-[#FAF7F2] text-sm font-semibold hover:bg-[#2a241f] transition-colors"
                 >
                   Ver toda la colección
                 </button>
               </div>
             ) : (
-              <div
-                data-testid="storefront-catalog-grid"
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"
-              >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
                 {filteredProducts.map((product) => {
-                  const uniqueColors = Array.from(new Set(product.variants.map((v) => v.color)));
+                  const imgKey = `prod-${product.skuPadre}`;
                   const uniqueSizes = Array.from(new Set(product.variants.map((v) => v.talla)));
+                  const sizesPreview =
+                    uniqueSizes.length > 0 ? uniqueSizes.slice(0, 4).join(' · ') : 'Única';
+
                   return (
                     <article
-                      key={product.id}
-                      className="group rounded-xl bg-white border border-[#E8DCCF] overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                      key={product.skuPadre}
+                      className="group rounded-xl border border-[#E8DCCF] bg-[#F5EFE7] overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:border-[#C8A96B]"
                     >
                       <button
                         type="button"
                         onClick={() => handleOpenProduct(product)}
-                        className="relative aspect-[4/3] w-full overflow-hidden bg-[#E8DCCF]/50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8A96B]"
+                        className="relative aspect-[4/3] w-full overflow-hidden bg-[#E8DCCF]/40 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8A96B]"
                       >
-                        {product.imagen ? (
+                        {!brokenImages[imgKey] && product.imagen ? (
                           <img
                             src={product.imagen}
                             alt={product.descripcion}
+                            loading="lazy"
                             referrerPolicy="no-referrer"
+                            onError={() => markImageBroken(imgKey)}
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#9C6B43]">
+                          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#E8DCCF]/50">
                             <CrestSeal size="md" decorative />
-                            <span className="text-xs">{product.categoria}</span>
+                            <span className="mt-3 text-xs font-medium text-[#6B5B4B]">
+                              {product.descripcion}
+                            </span>
                           </div>
                         )}
                       </button>
 
-                      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                        <div className="space-y-1.5">
-                          <div className="flex items-center gap-2 text-xs text-[#9C6B43]">
-                            <span>{product.categoria}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{product.stockTotal} en stock</span>
-                          </div>
-
-                          <h3 className="font-display text-lg font-semibold text-[#111111] leading-snug">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenProduct(product)}
-                              className="text-left hover:text-[#9C6B43] transition-colors"
-                            >
-                              {product.descripcion}
-                            </button>
-                          </h3>
-
-                          <p className="text-xs text-[#111111]/65 line-clamp-1">
-                            {uniqueColors.join(', ')} · Tallas {uniqueSizes.join(', ')}
-                          </p>
+                      <div className="p-5 flex flex-col flex-1">
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#7A6857]">
+                          <span>{product.categoria}</span>
+                          <span className="tabular-nums">
+                            {product.stockTotal} {product.stockTotal === 1 ? 'unidad' : 'unidades'}
+                          </span>
                         </div>
 
-                        <div className="pt-3 border-t border-[#E8DCCF]/80 flex items-center justify-between gap-3">
-                          <span className="text-base font-semibold text-[#111111] tabular-nums">
-                            {formatCOP(product.precioDetal)}
-                          </span>
+                        <h3 className="mt-1.5 font-display text-lg font-semibold text-[#111111] leading-snug">
                           <button
                             type="button"
                             onClick={() => handleOpenProduct(product)}
-                            className="px-3.5 py-2 rounded-lg bg-[#F5EFE7] hover:bg-[#111111] text-[#111111] hover:text-[#FAF7F2] text-xs font-semibold transition-colors whitespace-nowrap"
+                            className="text-left hover:text-[#9C6B43] transition-colors focus-visible:outline-none focus-visible:underline"
+                          >
+                            {product.descripcion}
+                          </button>
+                        </h3>
+
+                        <p className="mt-1 text-xs text-[#6B5B4B] line-clamp-1">
+                          {product.material || 'Cuero genuino artesanal'} · Tallas: {sizesPreview}
+                        </p>
+
+                        <div className="mt-auto pt-4 flex items-center justify-between gap-3 border-t border-[#E8DCCF]/80">
+                          <span className="font-mono text-base font-semibold text-[#111111] tabular-nums">
+                            {formatCOP(product.precioDetal)}
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() => handleOpenProduct(product)}
+                            className="px-3.5 py-2 rounded-lg bg-[#111111] hover:bg-[#9C6B43] text-[#FAF7F2] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                           >
                             Elegir talla
                           </button>
@@ -631,295 +583,148 @@ export const Storefront: React.FC<StorefrontProps> = ({
           </div>
         </section>
 
-        {/* 3. EL TALLER & SERVICIOS ARTESANALES */}
-        <section id="taller" className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16 sm:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
-            <div className="lg:col-span-5">
-              <div className="h-full min-h-[300px] rounded-2xl overflow-hidden bg-[#E8DCCF]">
-                <img
-                  src={ATELIER_IMAGE}
-                  alt="Maestro zapatero confeccionando calzado artesanal de cuero en el taller de Diseños Guillermo en Cali"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
+        {/* SECTION 3: Unified Atelier, Services & Cali Location */}
+        <section id="taller" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left: Atelier Craftsmanship + 3 Clear Services */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <p className="text-xs font-medium text-[#9C6B43] mb-1.5">Oficio y servicio</p>
+                <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111]">
+                  Nuestro taller en Cali
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-[#4A3F35] leading-relaxed">
+                  Cada pieza pasa por corte manual, costura reforzada y pulido fino. Atendemos
+                  pedidos de catálogo, diseños a medida y ventas al por mayor.
+                </p>
               </div>
+
+              <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#E8DCCF] bg-[#E8DCCF]/40">
+                {!brokenImages.atelier ? (
+                  <img
+                    src={ATELIER_IMAGE}
+                    alt="Taller artesanal Diseños Guillermo en Cali"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={() => markImageBroken('atelier')}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <CrestSeal size="lg" decorative />
+                  </div>
+                )}
+              </div>
+
+              <div className="divide-y divide-[#E8DCCF] border-t border-b border-[#E8DCCF]">
+                {SERVICES.map((srv) => (
+                  <div key={srv.num} className="py-4 flex items-start gap-4">
+                    <span className="font-mono text-xs font-semibold text-[#9C6B43] pt-1 shrink-0">
+                      {srv.num}
+                    </span>
+                    <div>
+                      <h3 className="text-base font-semibold text-[#111111]">{srv.title}</h3>
+                      <p className="text-sm text-[#4A3F35] mt-0.5">{srv.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setQuoteStatus('idle');
+                  setQuoteFeedback('');
+                  setQuoteModalOpen(true);
+                }}
+                className="px-5 py-2.5 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-sm font-semibold transition-colors inline-flex items-center gap-2"
+              >
+                <span>Solicitar cotización de taller</span>
+                <ArrowRight className="w-4 h-4 text-[#C8A96B]" />
+              </button>
             </div>
 
-            <div id="servicios" className="lg:col-span-7 flex flex-col justify-between space-y-8">
-              <div className="space-y-3">
-                <p className="text-xs font-medium text-[#9C6B43]">
-                  Oficio zapatero y marroquinero
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111]">
-                  Hecho con pasión en el oeste de Cali
-                </h2>
-                <p className="text-sm sm:text-base text-[#111111]/75 leading-relaxed">
-                  En Diseños Guillermo combinamos tradición zapatera y diseño minimalista moderno.
-                  Desde piezas nuevas en cuero seleccionado hasta la restauración cuidadosa de tus
-                  zapatos y bolsos favoritos.
-                </p>
-              </div>
-
-              <div className="divide-y divide-[#E8DCCF] border-y border-[#E8DCCF]">
-                {SERVICES_LIST.map((service) => (
-                  <div
-                    key={service.num}
-                    className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline"
-                  >
-                    <h3 className="sm:col-span-5 font-sans text-sm font-semibold text-[#111111]">
-                      <span className="font-display text-[#9C6B43] mr-2">{service.num}</span>
-                      {service.title}
+            {/* Right: Google Maps Location + Concise FAQs */}
+            <div id="ubicacion" className="lg:col-span-6 space-y-6">
+              <div className="rounded-2xl border border-[#E8DCCF] bg-[#FAF7F2] p-6 sm:p-8">
+                <div className="flex items-center gap-3 mb-5">
+                  <CrestSeal size="sm" decorative />
+                  <div>
+                    <h3 className="font-display text-2xl font-semibold text-[#111111]">
+                      Visítanos en Comuna 1
                     </h3>
-                    <p className="sm:col-span-7 text-sm text-[#111111]/70 leading-relaxed">
-                      {service.desc}
+                    <p className="text-xs text-[#7A6857]">
+                      Zapatero · Plus Code {STORE_INFO.plusCode}
                     </p>
                   </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuoteStatus('idle');
-                    setQuoteModalOpen(true);
-                  }}
-                  className="px-6 py-3 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-sm font-semibold transition-colors whitespace-nowrap"
-                >
-                  Solicitar cotización de taller
-                </button>
-                <span className="text-xs text-[#111111]/60">
-                  Respuesta rápida el mismo día hábil
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Official Emblem & "100% Calidad" Craftsmanship Showcase */}
-          <div className="mt-14 sm:mt-20 rounded-2xl bg-[#FAF7F2] border border-[#C8A96B]/45 p-7 sm:p-10">
-            <FiligreeDivider label="Sello Oficial · 100% Calidad" className="mb-8" />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              <div className="lg:col-span-4 flex flex-col items-center text-center gap-4">
-                <CrestSeal size="lg" className="shadow-sm" />
-                <div className="space-y-1">
-                  <p className="font-display text-lg font-semibold text-[#111111]">
-                    Emblema Diseños Guillermo
-                  </p>
-                  <p className="text-xs text-[#9C6B43] tracking-wide">
-                    Calzado · Bolsos · Marroquinería fina
-                  </p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-6 lg:border-l lg:border-[#E8DCCF] lg:pl-10">
-                <div className="space-y-2.5">
-                  <div className="w-11 h-11 rounded-full border border-[#C8A96B]/55 bg-[#F5EFE7] flex items-center justify-center">
-                    <AtelierIconMotif type="handbag" className="w-6 h-6" />
-                  </div>
-                  <h3 className="font-display text-base font-semibold text-[#111111]">
-                    Marroquinería en cuero
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#111111]/70 leading-relaxed">
-                    Bolsos estructurados, maletines, correas y billeteras con herrajes dorados y
-                    costuras de precisión.
-                  </p>
                 </div>
 
-                <div className="space-y-2.5">
-                  <div className="w-11 h-11 rounded-full border border-[#C8A96B]/55 bg-[#F5EFE7] flex items-center justify-center">
-                    <AtelierIconMotif type="heel" className="w-6 h-6" />
+                <div className="space-y-3.5 text-sm text-[#4A3F35]">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 text-[#9C6B43] shrink-0 mt-0.5" />
+                    <span>{STORE_INFO.address}</span>
                   </div>
-                  <h3 className="font-display text-base font-semibold text-[#111111]">
-                    Oficio zapatero
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#111111]/70 leading-relaxed">
-                    Siluetas estilizadas y calzado a medida confeccionado y restaurado en nuestro
-                    taller de Cali.
-                  </p>
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="w-11 h-11 rounded-full border border-[#C8A96B]/55 bg-[#F5EFE7] flex items-center justify-center">
-                    <AtelierIconMotif type="crest" className="w-6 h-6" />
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-4 h-4 text-[#9C6B43] shrink-0 mt-0.5" />
+                    <span>{STORE_INFO.hoursPrimary}</span>
                   </div>
-                  <h3 className="font-display text-base font-semibold text-[#111111]">
-                    Garantía 100% Calidad
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#111111]/70 leading-relaxed">
-                    Cada par y accesorio pasa por revisión manual de acabados antes de salir de
-                    nuestra boutique.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. BUZÓN DE SUGERENCIAS & PREGUNTAS FRECUENTES */}
-        <section
-          id="sugerencias"
-          className="border-t border-[#E8DCCF] bg-[#FAF7F2] py-16 sm:py-24"
-        >
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Dynamic Suggestion Box */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-[#9C6B43]">Tu voz mejora nuestra boutique</p>
-                <h2 className="font-display text-3xl font-semibold text-[#111111]">
-                  Buzón de sugerencias
-                </h2>
-                <p className="text-sm text-[#111111]/70 leading-relaxed">
-                  ¿Buscas una talla, un color especial, gorras en cuero o alguna mejora en la tienda?
-                  Déjanos tu comentario sin necesidad de registrarte.
-                </p>
-              </div>
-
-              <form
-                onSubmit={handleSuggestionSubmit}
-                className="bg-white border border-[#E8DCCF] rounded-2xl p-6 sm:p-7 space-y-5"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="sug-name" className="block text-xs font-medium text-[#111111]/75 mb-1.5">
-                      Tu nombre (opcional)
-                    </label>
-                    <input
-                      id="sug-name"
-                      type="text"
-                      value={sugForm.nombre}
-                      onChange={(e) => setSugForm((s) => ({ ...s, nombre: e.target.value }))}
-                      placeholder="Anónimo"
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:border-[#9C6B43]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="sug-topic" className="block text-xs font-medium text-[#111111]/75 mb-1.5">
-                      Tema
-                    </label>
-                    <select
-                      id="sug-topic"
-                      value={sugForm.tema}
-                      onChange={(e) => setSugForm((s) => ({ ...s, tema: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:border-[#9C6B43]"
+                  <div className="flex items-start gap-3">
+                    <Phone className="w-4 h-4 text-[#9C6B43] shrink-0 mt-0.5" />
+                    <a
+                      href={`tel:${STORE_INFO.phoneDisplay.replace(/\s+/g, '')}`}
+                      className="hover:text-[#111111] underline underline-offset-4"
                     >
-                      <option value="Catálogo y productos">Catálogo y productos</option>
-                      <option value="Experiencia web">Experiencia web</option>
-                      <option value="Tienda física en Cali">Tienda física en Cali</option>
-                      <option value="Tallas y diseños a medida">Tallas y diseños a medida</option>
-                      <option value="Envíos y pagos">Envíos y pagos</option>
-                    </select>
+                      {STORE_INFO.phoneDisplay}
+                    </a>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Mail className="w-4 h-4 text-[#9C6B43] shrink-0 mt-0.5" />
+                    <a
+                      href={`mailto:${STORE_INFO.email}`}
+                      className="hover:text-[#111111] underline underline-offset-4"
+                    >
+                      {STORE_INFO.email}
+                    </a>
                   </div>
                 </div>
 
-                <div>
-                  <span className="block text-xs font-medium text-[#111111]/75 mb-2">
-                    Calificación de tu experiencia
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        aria-label={`Calificar con ${star} de 5 estrellas`}
-                        onClick={() => setSugForm((s) => ({ ...s, calificacion: star }))}
-                        className="w-9 h-9 rounded-lg border border-[#E8DCCF] bg-[#FAF7F2] hover:border-[#C8A96B] flex items-center justify-center transition-colors"
-                      >
-                        <Star
-                          className={`w-4 h-4 ${
-                            star <= sugForm.calificacion
-                              ? 'fill-[#C8A96B] text-[#C8A96B]'
-                              : 'text-[#111111]/25'
-                          }`}
-                        />
-                      </button>
-                    ))}
-                    <span className="ml-2 text-xs text-[#111111]/60 tabular-nums">
-                      {sugForm.calificacion} / 5
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="sug-message" className="block text-xs font-medium text-[#111111]/75 mb-1.5">
-                    Tu sugerencia o comentario *
-                  </label>
-                  <textarea
-                    id="sug-message"
-                    rows={3}
-                    value={sugForm.mensaje}
-                    onChange={(e) => setSugForm((s) => ({ ...s, mensaje: e.target.value }))}
-                    placeholder="Ej. Me gustaría ver botines en cuero miel talla 39 o poder filtrar por altura de tacón..."
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:border-[#9C6B43]"
-                  />
-                </div>
-
-                {sugError && (
-                  <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-                    {sugError}
-                  </p>
-                )}
-
-                {sugStatus === 'sent' && (
-                  <p
-                    role="status"
-                    className="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3.5 py-2.5 font-medium"
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a
+                    href={STORE_INFO.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-2.5 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-sm font-semibold transition-colors inline-flex items-center gap-2"
                   >
-                    ¡Gracias por tu aporte! Tu sugerencia ya fue recibida por nuestro equipo de
-                    Diseños Guillermo.
-                  </p>
-                )}
+                    <span>Abrir en Google Maps</span>
+                    <ExternalLink className="w-4 h-4 text-[#C8A96B]" />
+                  </a>
+                  <a
+                    href={`https://wa.me/${STORE_INFO.phoneWhatsApp}?text=${encodeURIComponent(
+                      'Hola Diseños Guillermo, quiero consultar sobre sus piezas de cuero.'
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-2.5 rounded-lg border border-[#C8A96B] bg-[#F5EFE7] hover:bg-[#E8DCCF] text-[#111111] text-sm font-semibold transition-colors"
+                  >
+                    Escribir por WhatsApp
+                  </a>
+                </div>
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={sugStatus === 'sending'}
-                  className="px-6 py-3 rounded-lg bg-[#111111] hover:bg-[#2a241f] disabled:opacity-60 text-[#FAF7F2] text-sm font-semibold transition-colors"
-                >
-                  {sugStatus === 'sending' ? 'Enviando sugerencia...' : 'Enviar al buzón'}
-                </button>
-              </form>
-            </div>
-
-            {/* FAQ Accordion */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-[#9C6B43]">Información útil</p>
-                <h2 className="font-display text-3xl font-semibold text-[#111111]">
+              {/* Clean collapsible FAQs */}
+              <div className="rounded-2xl border border-[#E8DCCF] bg-[#FAF7F2] p-6">
+                <h3 className="font-display text-xl font-semibold text-[#111111] mb-3">
                   Preguntas frecuentes
-                </h2>
-              </div>
-
-              <div className="divide-y divide-[#E8DCCF] border-y border-[#E8DCCF]">
-                {FAQ_ITEMS.map((item) => (
-                  <details key={item.q} className="group py-4">
-                    <summary className="list-none cursor-pointer flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-[#111111] hover:text-[#9C6B43] transition-colors">
-                      <span>{item.q}</span>
-                      <ChevronDown className="w-4 h-4 text-[#9C6B43] shrink-0 transition-transform duration-200 group-open:rotate-180" />
-                    </summary>
-                    <p className="mt-3 text-sm text-[#111111]/70 leading-relaxed pr-6">{item.a}</p>
-                  </details>
-                ))}
-              </div>
-
-              {/* Quiet Client Testimonials */}
-              <div className="pt-4 space-y-4">
-                <FiligreeDivider label="Experiencias en Cali" />
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  {CLIENT_REVIEWS.map((rev) => (
-                    <figure
-                      key={rev.author}
-                      className="rounded-xl bg-white border border-[#E8DCCF] p-4 flex flex-col justify-between gap-3"
-                    >
-                      <blockquote className="text-xs text-[#111111]/75 leading-relaxed">
-                        “{rev.quote}”
-                      </blockquote>
-                      <figcaption className="pt-2 border-t border-[#F5EFE7]">
-                        <span className="block text-xs font-semibold text-[#111111]">
-                          {rev.author}
-                        </span>
-                        <span className="block text-[11px] text-[#9C6B43]">{rev.detail}</span>
-                      </figcaption>
-                    </figure>
+                </h3>
+                <div className="divide-y divide-[#E8DCCF]">
+                  {FAQS.map((item) => (
+                    <details key={item.q} className="group py-3">
+                      <summary className="flex items-center justify-between gap-3 cursor-pointer list-none text-sm font-semibold text-[#111111]">
+                        <span>{item.q}</span>
+                        <ChevronDown className="w-4 h-4 text-[#9C6B43] shrink-0 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <p className="mt-2 text-sm text-[#4A3F35] leading-relaxed">{item.a}</p>
+                    </details>
                   ))}
                 </div>
               </div>
@@ -927,291 +732,337 @@ export const Storefront: React.FC<StorefrontProps> = ({
           </div>
         </section>
 
-        {/* 5. UBICACIÓN Y CONTACTO (VERIFIED GOOGLE MAPS DATA) */}
-        <section id="ubicacion" className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16 sm:py-24">
-          <div className="rounded-2xl bg-[#111111] text-[#F5EFE7] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-[#C8A96B]">
-                  {STORE_INFO.registeredName} · {STORE_INFO.activity}
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#FAF7F2]">
-                  Visítanos en nuestra boutique y taller en Cali
+        {/* SECTION 4: Dynamic Suggestion Box */}
+        <section
+          id="sugerencias"
+          className="bg-[#FAF7F2] border-t border-[#E8DCCF] py-14 sm:py-20"
+        >
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-2xl border border-[#E8DCCF] bg-[#F5EFE7] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-5">
+                <CrestSeal size="md" decorative />
+                <p className="mt-4 text-xs font-medium text-[#9C6B43]">Buzón de sugerencias</p>
+                <h2 className="mt-1 font-display text-3xl font-semibold text-[#111111]">
+                  Ayúdanos a mejorar
                 </h2>
-                <p className="text-sm text-[#F5EFE7]/75 max-w-xl leading-relaxed">
-                  Atención directa para medidas, pruebas de calzado, compras presenciales y recepción
-                  de reparaciones artesanales.
+                <p className="mt-3 text-sm text-[#4A3F35] leading-relaxed">
+                  ¿Buscas una talla especial, un nuevo color o alguna mejora en la tienda? Tus
+                  comentarios se registran al instante para guiar nuestras próximas colecciones.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 text-sm">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#C8A96B] mt-1 shrink-0" />
+              <form onSubmit={handleSuggestionSubmit} className="lg:col-span-7 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <p className="font-semibold text-[#FAF7F2]">Dirección verificada</p>
-                    <p className="text-[#F5EFE7]/75 mt-0.5">{STORE_INFO.address}</p>
-                    <p className="text-xs font-mono text-[#C8A96B] mt-1">
-                      Código Plus: {STORE_INFO.plusCode}
-                    </p>
+                    <label htmlFor="sug-nombre" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                      Nombre (opcional)
+                    </label>
+                    <input
+                      id="sug-nombre"
+                      type="text"
+                      value={sugNombre}
+                      onChange={(e) => setSugNombre(e.target.value)}
+                      placeholder="Tu nombre"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#FAF7F2] text-sm focus:outline-none focus:border-[#9C6B43]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sug-contacto" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                      WhatsApp o correo (opcional)
+                    </label>
+                    <input
+                      id="sug-contacto"
+                      type="text"
+                      value={sugContacto}
+                      onChange={(e) => setSugContacto(e.target.value)}
+                      placeholder="Para responderte"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#FAF7F2] text-sm focus:outline-none focus:border-[#9C6B43]"
+                    />
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#C8A96B] mt-1 shrink-0" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
-                    <p className="font-semibold text-[#FAF7F2]">Horarios de atención</p>
-                    <p className="text-[#F5EFE7]/75 mt-0.5">{STORE_INFO.hoursPrimary}</p>
-                    <p className="text-[#F5EFE7]/75">{STORE_INFO.hoursSecondary}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Phone className="w-4 h-4 text-[#C8A96B] mt-1 shrink-0" />
-                  <div>
-                    <p className="font-semibold text-[#FAF7F2]">Teléfono y WhatsApp</p>
-                    <a
-                      href={`https://wa.me/${STORE_INFO.phoneWhatsApp}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#C8A96B] hover:underline mt-0.5 inline-block"
+                    <label htmlFor="sug-tema" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                      Tema
+                    </label>
+                    <select
+                      id="sug-tema"
+                      value={sugTema}
+                      onChange={(e) => setSugTema(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#FAF7F2] text-sm focus:outline-none focus:border-[#9C6B43]"
                     >
-                      {STORE_INFO.phoneDisplay}
-                    </a>
+                      {SUGGESTION_TOPICS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                </div>
 
-                <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#C8A96B] mt-1 shrink-0" />
                   <div>
-                    <p className="font-semibold text-[#FAF7F2]">Correo electrónico</p>
-                    <a
-                      href={`mailto:${STORE_INFO.email}`}
-                      className="text-[#F5EFE7]/85 hover:text-[#C8A96B] mt-0.5 inline-block break-all"
-                    >
-                      {STORE_INFO.email}
-                    </a>
+                    <span className="block text-xs font-medium text-[#4A3F35] mb-1">
+                      Calificación ({sugRating}/5)
+                    </span>
+                    <div className="flex items-center gap-1 py-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setSugRating(star)}
+                          aria-label={`Calificar con ${star} estrellas`}
+                          className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96B]"
+                        >
+                          <Star
+                            className={`w-5 h-5 ${
+                              star <= sugRating
+                                ? 'fill-[#C8A96B] text-[#C8A96B]'
+                                : 'text-[#C8B9A6]'
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href={STORE_INFO.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-3 rounded-lg bg-[#C8A96B] hover:bg-[#b59457] text-[#111111] text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                >
-                  <span>Abrir en Google Maps</span>
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-                <a
-                  href={`https://wa.me/${STORE_INFO.phoneWhatsApp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-3 rounded-lg border border-[#F5EFE7]/25 hover:border-[#C8A96B] text-[#FAF7F2] text-sm font-semibold transition-colors whitespace-nowrap"
-                >
-                  Escribir por WhatsApp
-                </a>
-              </div>
-            </div>
+                <div>
+                  <label htmlFor="sug-mensaje" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                    Tu sugerencia
+                  </label>
+                  <textarea
+                    id="sug-mensaje"
+                    rows={3}
+                    required
+                    value={sugMensaje}
+                    onChange={(e) => setSugMensaje(e.target.value)}
+                    placeholder="Cuéntanos qué talla, modelo o mejora te gustaría encontrar..."
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#FAF7F2] text-sm focus:outline-none focus:border-[#9C6B43]"
+                  />
+                </div>
 
-            {/* Clean Embedded Google Maps Frame for Av. 15 Oe. #8-46, Cali */}
-            <div className="lg:col-span-5">
-              <div className="rounded-xl overflow-hidden border border-[#F5EFE7]/15 bg-[#1b1917] aspect-[4/3] relative">
-                <iframe
-                  title="Mapa de ubicación Diseño Guillermo en Cali"
-                  src="https://maps.google.com/maps?q=Av.%2015%20Oe.%20%238-46,%20Cali,%20Valle%20del%20Cauca,%20Colombia&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-full border-0 opacity-90"
-                />
-              </div>
-              <p className="text-[11px] text-[#F5EFE7]/55 mt-2.5 text-center">
-                Comuna 1 · Av. 15 Oeste #8-46 · Cali, Valle del Cauca ({STORE_INFO.plusCode})
-              </p>
+                {sugFeedback && (
+                  <p
+                    className={`text-sm font-medium ${
+                      sugStatus === 'error' ? 'text-red-700' : 'text-[#1F5E3B]'
+                    }`}
+                  >
+                    {sugFeedback}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={sugStatus === 'sending'}
+                  className="px-6 py-2.5 rounded-lg bg-[#111111] hover:bg-[#2a241f] disabled:opacity-60 text-[#FAF7F2] text-sm font-semibold transition-colors"
+                >
+                  {sugStatus === 'sending' ? 'Enviando...' : 'Enviar al buzón'}
+                </button>
+              </form>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Quiet Boutique Footer */}
-      <footer className="border-t border-[#E8DCCF] bg-[#F5EFE7] py-10">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#111111]/65">
-          <div className="flex items-center gap-3">
-            <CrestSeal size="xs" decorative />
-            <span className="font-display text-sm font-semibold text-[#111111]">
-              Diseños Guillermo
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Sello 100% Calidad · Cali, Colombia</span>
+      {/* Clean Minimal Footer */}
+      <footer className="bg-[#111111] text-[#E8DCCF] border-t border-[#2a241f]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-center gap-3.5">
+              <CrestSeal size="sm" dark decorative />
+              <div>
+                <p className="font-display text-lg font-semibold text-[#F5EFE7]">
+                  Diseños Guillermo
+                </p>
+                <p className="text-xs text-[#C8B9A6]">
+                  {STORE_INFO.address} · {STORE_INFO.phoneDisplay}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 text-xs text-[#C8B9A6]">
+              <a href="#coleccion" className="hover:text-[#F5EFE7] transition-colors">
+                Colección
+              </a>
+              <a href="#taller" className="hover:text-[#F5EFE7] transition-colors">
+                Taller
+              </a>
+              <a href="#sugerencias" className="hover:text-[#F5EFE7] transition-colors">
+                Sugerencias
+              </a>
+              <a
+                href={STORE_INFO.mapsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#F5EFE7] transition-colors"
+              >
+                Google Maps
+              </a>
+            </div>
           </div>
-          <p>© {new Date().getFullYear()} Diseños Guillermo. Todos los derechos reservados.</p>
+
+          <FiligreeDivider label="100% CALIDAD · CALI, COLOMBIA" className="my-6 opacity-60" />
+
+          <p className="text-center text-xs text-[#8C7B6B]">
+            © {new Date().getFullYear()} Diseños Guillermo. Marroquinería y calzado artesanal.
+          </p>
         </div>
       </footer>
 
       {/* Product Detail Modal */}
-      <ProductDetailModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onAddToCart={(product, variant, qty) => {
-          onAddToCart(product, variant, qty);
-        }}
-      />
+      {selectedProduct && (
+        <ProductDetailModal
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(null)}
+          onAddToCart={onAddToCart}
+        />
+      )}
 
       {/* Shopping Bag Drawer */}
       <ShoppingBagDrawer
         isOpen={bagOpen}
+        onClose={() => setBagOpen(false)}
         items={cart}
         shopify={shopify}
-        onClose={() => setBagOpen(false)}
         onUpdateQty={onUpdateCartQty}
         onRemoveItem={onRemoveCartItem}
         onClearCart={onClearCart}
         onOrderSuccess={onRefreshCatalog}
       />
 
-      {/* Custom Design / Repair Quote Modal */}
+      {/* Focused Custom Quote Modal (keeps main page uncluttered) */}
       {quoteModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="quote-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/65 backdrop-blur-[2px] p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setQuoteModalOpen(false);
-          }}
         >
-          <div className="w-full max-w-lg rounded-2xl bg-[#FAF7F2] border border-[#E8DCCF] p-6 sm:p-8 shadow-2xl space-y-5 animate-subtle-reveal">
-            <div className="flex items-start justify-between gap-4">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E8DCCF] bg-[#FAF7F2] p-6 sm:p-7 shadow-xl">
+            <div className="flex items-start justify-between gap-4 mb-5">
               <div>
                 <p className="text-xs font-medium text-[#9C6B43]">Taller Diseños Guillermo</p>
-                <h3 id="quote-modal-title" className="font-display text-2xl font-semibold text-[#111111] mt-1">
-                  Solicita tu diseño o reparación
+                <h3 id="quote-modal-title" className="font-display text-2xl font-semibold text-[#111111]">
+                  Cotizar diseño a medida
                 </h3>
               </div>
               <button
                 type="button"
-                aria-label="Cerrar formulario de cotización"
                 onClick={() => setQuoteModalOpen(false)}
-                className="w-9 h-9 rounded-full border border-[#E8DCCF] flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-[#FAF7F2]"
+                aria-label="Cerrar cotización"
+                className="p-2 rounded-lg text-[#6B5B4B] hover:bg-[#E8DCCF]/60 hover:text-[#111111]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {quoteStatus === 'sent' ? (
-              <div className="bg-white border border-[#E8DCCF] rounded-xl p-6 text-center space-y-3">
-                <p className="font-display text-xl text-[#111111]">Solicitud recibida</p>
-                <p className="text-sm text-[#111111]/70">
-                  Nuestro taller revisará tu requerimiento y se comunicará contigo muy pronto.
+            <form onSubmit={handleQuoteSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="qt-nombre" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                    Tu nombre
+                  </label>
+                  <input
+                    id="qt-nombre"
+                    type="text"
+                    required
+                    value={quoteNombre}
+                    onChange={(e) => setQuoteNombre(e.target.value)}
+                    placeholder="Nombre completo"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#F5EFE7] text-sm focus:outline-none focus:border-[#9C6B43]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="qt-tel" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                    WhatsApp / Teléfono
+                  </label>
+                  <input
+                    id="qt-tel"
+                    type="tel"
+                    value={quoteTelefono}
+                    onChange={(e) => setQuoteTelefono(e.target.value)}
+                    placeholder="+57 311..."
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#F5EFE7] text-sm focus:outline-none focus:border-[#9C6B43]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="qt-correo" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                    Correo (opcional)
+                  </label>
+                  <input
+                    id="qt-correo"
+                    type="email"
+                    value={quoteCorreo}
+                    onChange={(e) => setQuoteCorreo(e.target.value)}
+                    placeholder="tu@correo.com"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#F5EFE7] text-sm focus:outline-none focus:border-[#9C6B43]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="qt-servicio" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                    Tipo de servicio
+                  </label>
+                  <select
+                    id="qt-servicio"
+                    value={quoteServicio}
+                    onChange={(e) => setQuoteServicio(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#F5EFE7] text-sm focus:outline-none focus:border-[#9C6B43]"
+                  >
+                    {SERVICES.map((s) => (
+                      <option key={s.title} value={s.title}>
+                        {s.title}
+                      </option>
+                    ))}
+                    <option value="Pedido al por mayor">Pedido al por mayor</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="qt-detalle" className="block text-xs font-medium text-[#4A3F35] mb-1">
+                  Cuéntanos qué necesitas
+                </label>
+                <textarea
+                  id="qt-detalle"
+                  rows={3}
+                  required
+                  value={quoteDetalle}
+                  onChange={(e) => setQuoteDetalle(e.target.value)}
+                  placeholder="Ejemplo: Botín Chelsea en cuero miel talla 41 o maletín grabado con iniciales..."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8DCCF] bg-[#F5EFE7] text-sm focus:outline-none focus:border-[#9C6B43]"
+                />
+              </div>
+
+              {quoteFeedback && (
+                <p
+                  className={`text-sm font-medium ${
+                    quoteStatus === 'error' ? 'text-red-700' : 'text-[#1F5E3B]'
+                  }`}
+                >
+                  {quoteFeedback}
                 </p>
+              )}
+
+              <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setQuoteModalOpen(false)}
-                  className="px-5 py-2.5 rounded-lg bg-[#111111] text-[#FAF7F2] text-xs font-semibold"
+                  className="px-4 py-2.5 rounded-lg border border-[#E8DCCF] text-sm font-medium text-[#4A3F35] hover:bg-[#E8DCCF]/40"
                 >
-                  Volver a la tienda
+                  Cerrar
+                </button>
+                <button
+                  type="submit"
+                  disabled={quoteStatus === 'sending'}
+                  className="px-5 py-2.5 rounded-lg bg-[#111111] hover:bg-[#2a241f] disabled:opacity-60 text-[#FAF7F2] text-sm font-semibold"
+                >
+                  {quoteStatus === 'sending' ? 'Enviando...' : 'Enviar solicitud'}
                 </button>
               </div>
-            ) : (
-              <form onSubmit={handleQuoteSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="qt-name" className="block text-xs font-medium text-[#111111]/75 mb-1">
-                      Nombre *
-                    </label>
-                    <input
-                      id="qt-name"
-                      type="text"
-                      value={quoteForm.nombre}
-                      onChange={(e) => setQuoteForm((q) => ({ ...q, nombre: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-white focus:outline-none focus:border-[#9C6B43]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qt-phone" className="block text-xs font-medium text-[#111111]/75 mb-1">
-                      WhatsApp / Teléfono
-                    </label>
-                    <input
-                      id="qt-phone"
-                      type="tel"
-                      value={quoteForm.telefono}
-                      onChange={(e) => setQuoteForm((q) => ({ ...q, telefono: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-white focus:outline-none focus:border-[#9C6B43]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="qt-email" className="block text-xs font-medium text-[#111111]/75 mb-1">
-                      Correo electrónico
-                    </label>
-                    <input
-                      id="qt-email"
-                      type="email"
-                      value={quoteForm.correo}
-                      onChange={(e) => setQuoteForm((q) => ({ ...q, correo: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-white focus:outline-none focus:border-[#9C6B43]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qt-service" className="block text-xs font-medium text-[#111111]/75 mb-1">
-                      Servicio
-                    </label>
-                    <select
-                      id="qt-service"
-                      value={quoteForm.servicio}
-                      onChange={(e) => setQuoteForm((q) => ({ ...q, servicio: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-white focus:outline-none focus:border-[#9C6B43]"
-                    >
-                      <option value="Calzado a medida">Calzado a medida</option>
-                      <option value="Reparación y restauración">Reparación y restauración</option>
-                      <option value="Marroquinería personalizada">Marroquinería personalizada</option>
-                      <option value="Ajustes de precisión">Ajustes de precisión</option>
-                      <option value="Pedido mayorista">Pedido mayorista</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="qt-detail" className="block text-xs font-medium text-[#111111]/75 mb-1">
-                    Cuéntanos qué deseas confeccionar o reparar *
-                  </label>
-                  <textarea
-                    id="qt-detail"
-                    rows={3}
-                    value={quoteForm.detalle}
-                    onChange={(e) => setQuoteForm((q) => ({ ...q, detalle: e.target.value }))}
-                    placeholder="Talla, color de cuero, tipo de arreglo o fecha ideal..."
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E8DCCF] bg-white focus:outline-none focus:border-[#9C6B43]"
-                  />
-                </div>
-
-                {quoteError && (
-                  <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-                    {quoteError}
-                  </p>
-                )}
-
-                <div className="flex justify-end gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setQuoteModalOpen(false)}
-                    className="px-4 py-2.5 text-sm text-[#111111]/70 hover:text-[#111111]"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={quoteStatus === 'sending'}
-                    className="px-6 py-2.5 rounded-lg bg-[#111111] hover:bg-[#2a241f] text-[#FAF7F2] text-sm font-semibold"
-                  >
-                    {quoteStatus === 'sending' ? 'Enviando...' : 'Enviar solicitud'}
-                  </button>
-                </div>
-              </form>
-            )}
+            </form>
           </div>
         </div>
       )}
